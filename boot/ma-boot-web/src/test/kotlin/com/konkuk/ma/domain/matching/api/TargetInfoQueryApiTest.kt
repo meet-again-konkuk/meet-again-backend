@@ -8,6 +8,7 @@ import com.konkuk.ma.domain.common.domain.id.ObfuscationType
 import com.konkuk.ma.domain.common.domain.id.port.IdObfuscator
 import com.konkuk.ma.domain.matching.application.TargetInfoQueryService
 import com.konkuk.ma.domain.matching.domain.TargetInfo
+import com.konkuk.ma.domain.matching.domain.TargetInfoStatus
 import com.konkuk.ma.domain.member.domain.FourDigit
 import com.konkuk.ma.domain.member.domain.Gender
 import com.konkuk.ma.domain.member.domain.Region
@@ -15,10 +16,12 @@ import com.konkuk.ma.extension.andDocument
 import com.konkuk.ma.extension.getJson
 import com.konkuk.ma.extension.responseBody
 import com.konkuk.ma.vocabulary.day
+import com.konkuk.ma.vocabulary.hasRegisteredTarget
 import com.konkuk.ma.vocabulary.lastNumber
 import com.konkuk.ma.vocabulary.middleNumber
 import com.konkuk.ma.vocabulary.month
 import com.konkuk.ma.vocabulary.targetGender
+import com.konkuk.ma.vocabulary.targetInfoCount
 import com.konkuk.ma.vocabulary.targetInfoId
 import com.konkuk.ma.vocabulary.targetName
 import com.konkuk.ma.vocabulary.targetRegion
@@ -80,6 +83,20 @@ class TargetInfoQueryApiTest(
             .andExpect { status { isOk() } }
             .andExpect { jsonPath("$") { isArray() } }
             .andExpect { jsonPath("$.length()") { value(0) } }
+    }
+
+    test("내가 등록한 찾는 사람 현황 조회 API 문서화") {
+        every { targetInfoQueryService.findStatus(authMemberId) } returns TargetInfoStatus(2)
+
+        mockMvc.getJson("/api/target-infos/me/status") {}
+            .andExpect { status { isOk() } }
+            .andDocument(
+                "matching/find-my-target-info-status",
+                responseBody(
+                    hasRegisteredTarget(),
+                    targetInfoCount(),
+                ),
+            )
     }
 
     test("찾는 사람 상세 조회 API 문서화") {

@@ -28,6 +28,13 @@ class TargetInfoQueryDao {
             .map { RowEntityMapper.toTargetInfoEntity(it) }
     }
 
+    fun countByMember(memberId: Long): Int {
+        return TargetInfoTable
+            .activeRows { TargetInfoTable.registerId eq memberId }
+            .count()
+            .toInt()
+    }
+
     fun findNoOffset(cursorId: Long?, size: Int): List<TargetInfoEntity> {
         return TargetInfoTable
             .join(MemberTable, JoinType.INNER, TargetInfoTable.registerId, MemberTable.id)
