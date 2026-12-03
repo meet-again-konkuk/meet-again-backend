@@ -36,6 +36,12 @@ fun targetGender(fieldName: String = "targetGender") =
 fun targetRegion(fieldName: String = "region") =
     fieldName responseType STRING means "지역" example "SEOUL"
 
+fun hasRegisteredTarget(fieldName: String = "hasRegisteredTarget") =
+    fieldName responseType BOOLEAN means "찾는 사람 등록 여부 (활성 수 > 0)" example "true"
+
+fun targetInfoCount(fieldName: String = "targetInfoCount") =
+    fieldName responseType NUMBER means "등록한 활성 찾는 사람 수" example "2"
+
 fun matchingResultId(fieldName: String = "matchingResults[].matchingResultId") =
     fieldName responseType STRING means "매칭 결과 ID (인코딩)" example "abc123"
 

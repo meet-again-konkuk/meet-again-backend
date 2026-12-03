@@ -2,6 +2,7 @@ package com.konkuk.ma.domain.matching.api
 
 import com.konkuk.ma.domain.common.domain.id.ObfuscationType
 import com.konkuk.ma.domain.matching.api.response.TargetInfoResponse
+import com.konkuk.ma.domain.matching.api.response.TargetInfoStatusResponse
 import com.konkuk.ma.domain.matching.application.TargetInfoQueryService
 import com.konkuk.ma.support.id.DecryptId
 import com.konkuk.ma.support.security.LoginMember
@@ -22,6 +23,13 @@ class TargetInfoQueryApi(
     ): List<TargetInfoResponse> {
         return targetInfoQueryService.find(memberInfo.id)
             .map { TargetInfoResponse.from(it) }
+    }
+
+    @GetMapping("/me/status")
+    fun findMyTargetInfoStatus(
+        @LoginMember memberInfo: MemberInfo,
+    ): TargetInfoStatusResponse {
+        return TargetInfoStatusResponse.from(targetInfoQueryService.findStatus(memberInfo.id))
     }
 
     @GetMapping("/{targetInfoId}")

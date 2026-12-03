@@ -20,6 +20,10 @@ class TargetInfoQueryCoreRepository(
         return targetInfoQueryDao.find(memberId).map { it.toDomain() }
     }
 
+    override fun countByMember(memberId: Long): Int {
+        return targetInfoQueryDao.countByMember(memberId)
+    }
+
     override fun findNoOffset(cursorId: Long?, size: Int): List<TargetInfo> {
         return targetInfoQueryDao.findNoOffset(cursorId, size)
             .map { it.toDomain() }
