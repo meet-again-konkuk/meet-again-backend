@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>point domain 제거 아키텍처</title>
+<style>
+:root { zoom: 1.5; color-scheme: light dark; --bg:#f4f5f5; --panel:#fff; --ink:#202427; --muted:#56616a; --line:#d4d9dc; --old:#737c83; --mod:#a34b20; --mod-bg:#fff2e8; --new:#216643; --new-bg:#ecf7ef; }
+@media (prefers-color-scheme:dark) {
+  :root { --bg:#171a1b; --panel:#222629; --ink:#f0f1f2; --muted:#bdc5ca; --line:#465059; --old:#a6afb4; --mod:#ffac7d; --mod-bg:#3a2a23; --new:#a4d6b3; --new-bg:#233529; }
+}
+* { box-sizing:border-box; }
+body { margin:0; padding:24px clamp(16px,4vw,52px) 48px; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,sans-serif; }
+h1 { margin:0 0 14px; font-size:clamp(24px,4vw,36px); line-height:1.15; letter-spacing:-.04em; }
+h2 { margin:0 0 8px; font-size:23px; letter-spacing:-.03em; }
+p, ul { margin:0; }
+ul { padding-left:20px; }
+li+li { margin-top:3px; }
+.summary, .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:0 0 16px; padding:16px; }
+.summary { border-left:4px solid var(--mod); max-width:840px; }
+.lead { font-weight:700; margin-bottom:7px; }
+.panel { min-width:min-content; }
+.wrap { min-width:min-content; cursor:grab; }
+svg { fill:currentColor; display:block; margin-top:8px; }
+.group { fill:transparent; stroke:var(--line); stroke-dasharray:5 4; }
+.group-name, .node-name { font-size:12px; font-weight:700; }
+.node-detail { font-size:11.5px; fill:var(--muted); }
+.node.old { fill:var(--panel); stroke:var(--old); stroke-dasharray:4 3; }
+.node.mod { fill:var(--mod-bg); stroke:var(--mod); stroke-width:1.7; }
+.node.new { fill:var(--new-bg); stroke:var(--new); stroke-width:1.7; }
+.arrow { fill:none; stroke:var(--old); stroke-width:1.4; }
+.head { fill:var(--old); }
+.key, .notes { color:var(--muted); font-size:13px; }
+.key { display:flex; flex-wrap:wrap; gap:14px; }
+.key span::before { content:""; display:inline-block; width:13px; height:9px; border-radius:2px; margin-right:5px; }
+.key .old::before { border:1px dashed var(--old); }
+.key .mod::before { border:1px solid var(--mod); background:var(--mod-bg); }
+.key .new::before { border:1px solid var(--new); background:var(--new-bg); }
+.check { margin:8px 0; padding:8px 12px; background:var(--bg); border-left:3px solid var(--line); border-radius:4px; max-width:780px; }
+.check strong { color:var(--ink); }
+table { table-layout:auto; border-collapse:collapse; margin:8px 0; }
+td, th { text-align:left; padding:6px 14px 6px 0; vertical-align:top; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-size:13px; }
+a { color:var(--ink); text-underline-offset:3px; }
+code { font: .95em ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>point domain 제거 아키텍처</h1>
+<section class="summary">
+<p class="lead">point API와 결제·할인 구현이 제거됐습니다. 탈퇴 배치는 point에 접근하지 않고 backup과 회원 정리를 처리합니다.</p>
+<ul>
+<li>TC-1에서 기존 backup JSON의 두 key를 발견해 RED를 확인했습니다. 제거 후 전체 테스트 1,409건이 통과했습니다.</li>
+<li>로컬 탈퇴 batch는 <code>COMPLETED</code>로 종료했습니다. 격리 MariaDB에서 DROP 두 번을 확인했습니다.</li>
+<li>새 코드 배포와 smoke를 마친 뒤 대상 table 6개의 <code>COUNT(*)</code>를 확인합니다.</li>
+</ul>
+</section>
+<section class="panel">
+<h2>모듈 배치</h2>
+<div class="key"><span class="old">기존 호출</span><span class="mod">수정·삭제</span><span class="new">추가</span></div>
+<div class="wrap"><svg role="img" aria-label="탈퇴 완료 배치와 point 삭제 영역의 모듈 배치" viewBox="0 0 1381 568" width="1381" height="568">
+<defs><marker id="modules-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+<g transform="translate(10 10)">
+<rect class="group" x="241" y="300" width="325" height="236" rx="11"/>
+<text class="group-name" x="253" y="321">ma-boot-batch</text>
+<rect class="group" x="628" y="286" width="495" height="250" rx="11"/>
+<text class="group-name" x="640" y="307">ma-domain-core</text>
+<rect class="group" x="1185" y="390" width="164" height="132" rx="11"/>
+<text class="group-name" x="1197" y="411">ma-file-storage</text>
+<rect class="group" x="19" y="12" width="158" height="132" rx="11"/>
+<text class="group-name" x="31" y="33">ma-boot-web</text>
+<rect class="group" x="12" y="180" width="172" height="132" rx="11"/>
+<text class="group-name" x="24" y="201">ma-db-core</text>
+<path class="arrow" d="M184.0,390.0 L255.0,390.0" marker-end="url(#modules-arrow)"/>
+<path class="arrow" d="M402.0,376.0 L422.0,376.0" marker-end="url(#modules-arrow)"/>
+<path class="arrow" d="M402.0,404.0 L412.0,404.0 Q412.0,404.0 412.0,404.0 L412.0,480.0 Q412.0,480.0 412.0,480.0 L422.0,480.0" marker-end="url(#modules-arrow)"/>
+<path class="arrow" d="M552.0,376.0 L653.3,376.0" marker-end="url(#modules-arrow)"/>
+<path class="arrow" d="M783.3,362.0 L809.0,362.0" marker-end="url(#modules-arrow)"/>
+<path class="arrow" d="M949.0,362.0 L969.0,362.0" marker-end="url(#modules-arrow)"/>
+<path class="arrow" d="M783.3,390.0 L799.0,390.0 Q799.0,390.0 799.0,390.0 L799.0,466.0 Q799.0,466.0 799.0,466.0 L814.0,466.0" marker-end="url(#modules-arrow)"/>
+<path class="arrow" d="M944.0,466.0 L1199.0,466.0" marker-end="url(#modules-arrow)"/>
+<path class="arrow" d="M552.0,480.0 L642.0,480.0" marker-end="url(#modules-arrow)"/>
+<rect class="node old" x="54" y="348" width="130" height="84" rx="9"/>
+<text class="node-name" x="67" y="386.25">Spring Batch</text>
+<text class="node-detail" x="67" y="401.25">탈퇴 완료 Job</text>
+<rect class="node old" x="255" y="348" width="147" height="84" rx="9"/>
+<text class="node-name" x="268" y="371.25">MemberWithdrawal</text>
+<text class="node-name" x="268" y="386.25">CompleteJobConfig</text>
+<text class="node-detail" x="268" y="401.25">Reader·Processor·</text>
+<text class="node-detail" x="268" y="416.25">Writer</text>
+<rect class="node old" x="422" y="334" width="130" height="84" rx="9"/>
+<text class="node-name" x="435" y="372.25">MemberBackup</text>
+<text class="node-name" x="435" y="387.25">ItemProcessor</text>
+<rect class="node old" x="422" y="438" width="130" height="84" rx="9"/>
+<text class="node-name" x="435" y="476.25">MemberPurge</text>
+<text class="node-name" x="435" y="491.25">ItemWriter</text>
+<rect class="node old" x="653.3333333333334" y="334" width="130" height="84" rx="9"/>
+<text class="node-name" x="666.3333333333334" y="372.25">MemberBackup</text>
+<text class="node-name" x="666.3333333333334" y="387.25">Archiver</text>
+<rect class="node mod" x="809" y="320" width="140" height="84" rx="9"/>
+<text class="node-name" x="822" y="350.75">MemberWithdrawal</text>
+<text class="node-name" x="822" y="365.75">BackupCollector</text>
+<text class="node-detail" x="822" y="380.75">point 조회 2회 제거</text>
+<rect class="node mod" x="642" y="438" width="147" height="84" rx="9"/>
+<text class="node-name" x="655" y="476.25">MemberDataCleaner</text>
+<text class="node-detail" x="655" y="491.25">point 삭제 호출 제거</text>
+<rect class="node mod" x="969" y="320" width="140" height="84" rx="9"/>
+<text class="node-name" x="982" y="350.75">MemberWithdrawal</text>
+<text class="node-name" x="982" y="365.75">Backup</text>
+<text class="node-detail" x="982" y="380.75">JSON 필드 2개 제거</text>
+<rect class="node old" x="814" y="424" width="130" height="84" rx="9"/>
+<text class="node-name" x="827" y="462.25">MemberBackup</text>
+<text class="node-name" x="827" y="477.25">Storage</text>
+<rect class="node old" x="1199" y="424" width="136" height="84" rx="9"/>
+<text class="node-name" x="1212" y="454.75">LocalMember</text>
+<text class="node-name" x="1212" y="469.75">BackupStorage</text>
+<text class="node-detail" x="1212" y="484.75">로컬 검증의 저장 방식</text>
+<rect class="node mod" x="33" y="46" width="130" height="84" rx="9"/>
+<text class="node-name" x="46" y="76.75">GET · POST</text>
+<text class="node-name" x="46" y="91.75">/api/points</text>
+<text class="node-detail" x="46" y="106.75">라우트 제거</text>
+<rect class="node new" x="26" y="214" width="144" height="84" rx="9"/>
+<text class="node-name" x="39" y="237.25">20261210_drop_</text>
+<text class="node-name" x="39" y="252.25">point_tables.sql</text>
+<text class="node-detail" x="39" y="267.25">DROP TABLE IF EXISTS</text>
+<text class="node-detail" x="39" y="282.25">6문</text>
+</g></svg></div>
+<p class="notes">배치 backup은 <code>withdrawal-backup/{memberId}.json</code>에 저장됩니다. 새 backup에는 <code>pointBalance</code>와 <code>pointHistories</code>가 빠집니다.</p>
+</section>
+<section class="panel">
+<h2>탈퇴 완료 batch</h2>
+<p><code>memberWithdrawalCompleteJob</code>의 <code>memberWithdrawalCleanupStep</code>이 최대 20명씩 처리합니다.</p>
+<div class="check"><strong>성능 점검</strong> · 코드 기준으로 회원당 point 조회 2회와 삭제 호출 1회를 제거했습니다. 부하와 메모리 사용량은 측정하지 않았습니다.</div>
+<div class="wrap"><svg role="img" aria-label="탈퇴 완료 배치의 Reader, Processor, Writer 순서" viewBox="0 0 583 143" width="583" height="143">
+<defs><marker id="batch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+<g transform="translate(10 10)">
+<path class="arrow" d="M159.0,62.0 L211.0,62.0" marker-end="url(#batch-arrow)"/>
+<path class="arrow" d="M355.0,62.0 L407.0,62.0" marker-end="url(#batch-arrow)"/>
+<rect class="node old" x="12" y="20" width="147" height="84" rx="9"/>
+<text class="node-name" x="25" y="43.25">ExpiredWithdrawal</text>
+<text class="node-name" x="25" y="58.25">MemberItemReader</text>
+<text class="node-detail" x="25" y="73.25">1. 만료 조건으로 회원을</text>
+<text class="node-detail" x="25" y="88.25">조회</text>
+<rect class="node old" x="211" y="12" width="144" height="99" rx="9"/>
+<text class="node-name" x="224" y="35.25">MemberBackup</text>
+<text class="node-name" x="224" y="50.25">ItemProcessor</text>
+<text class="node-detail" x="224" y="65.25">2.</text>
+<text class="node-detail" x="224" y="80.25">MemberBackupArchiver</text>
+<text class="node-detail" x="224" y="95.25">호출</text>
+<rect class="node old" x="407" y="20" width="144" height="84" rx="9"/>
+<text class="node-name" x="420" y="43.25">MemberPurge</text>
+<text class="node-name" x="420" y="58.25">ItemWriter</text>
+<text class="node-detail" x="420" y="73.25">3. MemberDataCleaner</text>
+<text class="node-detail" x="420" y="88.25">호출</text>
+</g></svg></div>
+<p class="notes">탈퇴 대상이 없는 로컬 실행에서 <code>COMPLETED</code>를 확인했습니다. 두 backup key의 제거는 탈퇴 대상이 있는 통합 테스트(TC-1)로 확인했습니다.</p>
+</section>
+<section class="panel">
+<h2>web API 확인</h2>
+<table>
+<thead><tr><th scope="col">실제 요청</th><th scope="col">로컬 결과</th></tr></thead>
+<tbody>
+<tr><td><code>GET /api/points</code><br><code>POST /api/points</code></td><td>미등록 경로와 동일 · 인증 전 401, 인증 후 500<br><code>NoResourceFoundException</code>을 로그에서 확인</td></tr>
+<tr><td><code>GET /api/members/regions</code><br><code>POST /api/members/email/exists</code></td><td>200</td></tr>
+</tbody>
+</table>
+</section>
+<section class="panel">
+<h2>배포 순서</h2>
+<div class="wrap"><svg role="img" aria-label="코드 배포, 배치와 API 확인, table row 수 확인, DROP 순서" viewBox="0 0 733 128" width="733" height="128">
+<defs><marker id="deployment-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
+<g transform="translate(10 10)">
+<path class="arrow" d="M142.0,54.0 L194.0,54.0" marker-end="url(#deployment-arrow)"/>
+<path class="arrow" d="M336.0,54.0 L388.0,54.0" marker-end="url(#deployment-arrow)"/>
+<path class="arrow" d="M519.0,54.0 L571.0,54.0" marker-end="url(#deployment-arrow)"/>
+<rect class="node old" x="12" y="12" width="130" height="84" rx="9"/>
+<text class="node-name" x="25" y="57.75">새 코드 배포</text>
+<rect class="node old" x="194" y="12" width="142" height="84" rx="9"/>
+<text class="node-name" x="207" y="42.75">배치·API smoke</text>
+<text class="node-detail" x="207" y="57.75">탈퇴 batch와 주요 API</text>
+<text class="node-detail" x="207" y="72.75">확인</text>
+<rect class="node old" x="388" y="12" width="131" height="84" rx="9"/>
+<text class="node-name" x="401" y="42.75">COUNT(*)</text>
+<text class="node-detail" x="401" y="57.75">실행 직전 table 6개</text>
+<text class="node-detail" x="401" y="72.75">확인</text>
+<rect class="node new" x="571" y="12" width="130" height="84" rx="9"/>
+<text class="node-name" x="584" y="50.25">DROP</text>
+<text class="node-detail" x="584" y="65.25">migration 실행</text>
+</g></svg></div>
+<p class="notes">로컬에 MariaDB 한 벌을 띄워 확인했습니다. Spring Batch metadata table 6개를 포함한 table 수는 28 → 22 → 22개였고, 지정한 6개 table만 사라졌습니다.</p>
+</section>
+<section class="panel">
+<h2>Pull Request</h2>
+<table>
+<thead><tr><th scope="col">작업</th><th scope="col">요청</th><th scope="col">대상</th></tr></thead>
+<tbody><tr><td>point domain 제거</td><td><a href="https://github.com/meet-again-konkuk/meet-again-backend/pull/63">point domain 제거 Draft PR (#63)</a></td><td><code>develop</code></td></tr></tbody>
+</table>
+<p class="notes">삭제 전 코드는 <code>archive/point-domain</code>의 <code>5c6ac02</code>에 보존했습니다.</p>
+</section>
+</body>
+</html>
