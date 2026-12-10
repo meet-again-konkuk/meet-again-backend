@@ -8,8 +8,6 @@ import com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository
 import com.konkuk.ma.domain.matching.domain.port.TargetInfoQueryRepository
 import com.konkuk.ma.domain.member.domain.Member
 import com.konkuk.ma.domain.member.domain.port.MemberPhotoRepository
-import com.konkuk.ma.domain.point.domain.port.MemberPointRepository
-import com.konkuk.ma.domain.point.domain.port.PointHistoryRepository
 import com.konkuk.ma.domain.support.domain.port.InquiryQueryRepository
 import com.konkuk.ma.domain.xroom.domain.Xroom
 import com.konkuk.ma.domain.xroom.domain.Xrooms
@@ -25,8 +23,6 @@ import org.springframework.stereotype.Component
 class MemberWithdrawalBackupCollector(
     private val targetInfoQueryRepository: TargetInfoQueryRepository,
     private val matchingResultRepository: MatchingResultRepository,
-    private val memberPointRepository: MemberPointRepository,
-    private val pointHistoryRepository: PointHistoryRepository,
     private val postQueryRepository: PostQueryRepository,
     private val commentQueryRepository: CommentQueryRepository,
     private val postLikeRepository: PostLikeRepository,
@@ -46,8 +42,6 @@ class MemberWithdrawalBackupCollector(
             targetInfos = targetInfoQueryRepository.find(member.id),
             registeredMatchingResults = matchingResultRepository.find(member.id),
             claimedMatchingResults = matchingResultRepository.findClaimedByTarget(member.id),
-            pointBalance = memberPointRepository.findOneOrInitial(member.id),
-            pointHistories = pointHistoryRepository.find(member.id),
             posts = postQueryRepository.findByAuthor(member.id),
             comments = commentQueryRepository.findByAuthor(member.id),
             postLikes = postLikeRepository.find(member.id),

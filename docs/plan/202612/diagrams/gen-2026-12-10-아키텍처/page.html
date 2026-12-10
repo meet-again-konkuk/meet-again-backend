@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>point domain 제거 아키텍처</title>
+<style>
+:root { zoom: 1.5; color-scheme: light dark; --bg:#f4f5f5; --panel:#fff; --ink:#202427; --muted:#56616a; --line:#d4d9dc; --old:#737c83; --mod:#a34b20; --mod-bg:#fff2e8; --new:#216643; --new-bg:#ecf7ef; }
+@media (prefers-color-scheme:dark) {
+  :root { --bg:#171a1b; --panel:#222629; --ink:#f0f1f2; --muted:#bdc5ca; --line:#465059; --old:#a6afb4; --mod:#ffac7d; --mod-bg:#3a2a23; --new:#a4d6b3; --new-bg:#233529; }
+}
+* { box-sizing:border-box; }
+body { margin:0; padding:24px clamp(16px,4vw,52px) 48px; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,sans-serif; }
+h1 { margin:0 0 14px; font-size:clamp(24px,4vw,36px); line-height:1.15; letter-spacing:-.04em; }
+h2 { margin:0 0 8px; font-size:23px; letter-spacing:-.03em; }
+p, ul { margin:0; }
+ul { padding-left:20px; }
+li+li { margin-top:3px; }
+.summary, .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; margin:0 0 16px; padding:16px; }
+.summary { border-left:4px solid var(--mod); max-width:840px; }
+.lead { font-weight:700; margin-bottom:7px; }
+.panel { min-width:min-content; }
+.wrap { min-width:min-content; cursor:grab; }
+svg { fill:currentColor; display:block; margin-top:8px; }
+.group { fill:transparent; stroke:var(--line); stroke-dasharray:5 4; }
+.group-name, .node-name { font-size:12px; font-weight:700; }
+.node-detail { font-size:11.5px; fill:var(--muted); }
+.node.old { fill:var(--panel); stroke:var(--old); stroke-dasharray:4 3; }
+.node.mod { fill:var(--mod-bg); stroke:var(--mod); stroke-width:1.7; }
+.node.new { fill:var(--new-bg); stroke:var(--new); stroke-width:1.7; }
+.arrow { fill:none; stroke:var(--old); stroke-width:1.4; }
+.head { fill:var(--old); }
+.key, .notes { color:var(--muted); font-size:13px; }
+.key { display:flex; flex-wrap:wrap; gap:14px; }
+.key span::before { content:""; display:inline-block; width:13px; height:9px; border-radius:2px; margin-right:5px; }
+.key .old::before { border:1px dashed var(--old); }
+.key .mod::before { border:1px solid var(--mod); background:var(--mod-bg); }
+.key .new::before { border:1px solid var(--new); background:var(--new-bg); }
+.check { margin:8px 0; padding:8px 12px; background:var(--bg); border-left:3px solid var(--line); border-radius:4px; max-width:780px; }
+.check strong { color:var(--ink); }
+table { table-layout:auto; border-collapse:collapse; margin:8px 0; }
+td, th { text-align:left; padding:6px 14px 6px 0; vertical-align:top; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-size:13px; }
+a { color:var(--ink); text-underline-offset:3px; }
+code { font: .95em ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>point domain 제거 아키텍처</h1>
+<section class="summary">
+<p class="lead">point API와 결제·할인 구현이 제거됐습니다. 탈퇴 배치는 point에 접근하지 않고 backup과 회원 정리를 처리합니다.</p>
+<ul>
+<li>TC-1에서 기존 backup JSON의 두 key를 발견해 RED를 확인했습니다. 제거 후 전체 테스트 1,409건이 통과했습니다.</li>
+<li>로컬 탈퇴 batch는 <code>COMPLETED</code>로 종료했습니다. 격리 MariaDB에서 DROP 두 번을 확인했습니다.</li>
+<li>새 코드 배포와 smoke를 마친 뒤 대상 table 6개의 <code>COUNT(*)</code>를 확인합니다.</li>
+</ul>
+</section>
+<section class="panel">
+<h2>모듈 배치</h2>
+<div class="key"><span class="old">기존 호출</span><span class="mod">수정·삭제</span><span class="new">추가</span></div>
+<div class="wrap">@@MODULES@@</div>
+<p class="notes">배치 backup은 <code>withdrawal-backup/{memberId}.json</code>에 저장됩니다. 새 backup에는 <code>pointBalance</code>와 <code>pointHistories</code>가 빠집니다.</p>
+</section>
+<section class="panel">
+<h2>탈퇴 완료 batch</h2>
+<p><code>memberWithdrawalCompleteJob</code>의 <code>memberWithdrawalCleanupStep</code>이 최대 20명씩 처리합니다.</p>
+<div class="check"><strong>성능 점검</strong> · 코드 기준으로 회원당 point 조회 2회와 삭제 호출 1회를 제거했습니다. 부하와 메모리 사용량은 측정하지 않았습니다.</div>
+<div class="wrap">@@BATCH@@</div>
+<p class="notes">탈퇴 대상이 없는 로컬 실행에서 <code>COMPLETED</code>를 확인했습니다. 두 backup key의 제거는 탈퇴 대상이 있는 통합 테스트(TC-1)로 확인했습니다.</p>
+</section>
+<section class="panel">
+<h2>web API 확인</h2>
+<table>
+<thead><tr><th scope="col">실제 요청</th><th scope="col">로컬 결과</th></tr></thead>
+<tbody>
+<tr><td><code>GET /api/points</code><br><code>POST /api/points</code></td><td>미등록 경로와 동일 · 인증 전 401, 인증 후 500<br><code>NoResourceFoundException</code>을 로그에서 확인</td></tr>
+<tr><td><code>GET /api/members/regions</code><br><code>POST /api/members/email/exists</code></td><td>200</td></tr>
+</tbody>
+</table>
+</section>
+<section class="panel">
+<h2>배포 순서</h2>
+<div class="wrap">@@DEPLOY@@</div>
+<p class="notes">로컬에 MariaDB 한 벌을 띄워 확인했습니다. Spring Batch metadata table 6개를 포함한 table 수는 28 → 22 → 22개였고, 지정한 6개 table만 사라졌습니다.</p>
+</section>
+<section class="panel">
+<h2>Pull Request</h2>
+<table>
+<thead><tr><th scope="col">작업</th><th scope="col">요청</th><th scope="col">대상</th></tr></thead>
+<tbody><tr><td>point domain 제거</td><td><a href="https://github.com/meet-again-konkuk/meet-again-backend/pull/63">point domain 제거 Draft PR (#63)</a></td><td><code>develop</code></td></tr></tbody>
+</table>
+<p class="notes">삭제 전 코드는 <code>archive/point-domain</code>의 <code>5c6ac02</code>에 보존했습니다.</p>
+</section>
+</body>
+</html>

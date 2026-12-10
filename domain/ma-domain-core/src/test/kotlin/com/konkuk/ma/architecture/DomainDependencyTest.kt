@@ -13,6 +13,7 @@ class DomainDependencyTest : StringSpec({
         .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
         .importPackages("com.konkuk.ma.domain")
 
+    // TC-4
     "member 도메인은 다른 feature 도메인에 의존하지 않는다 (foundational domain)" {
         noClasses()
             .that().resideInAPackage("..member..")
@@ -21,7 +22,6 @@ class DomainDependencyTest : StringSpec({
                 "..auth..",
                 "..community..",
                 "..matching..",
-                "..point..",
                 "..support..",
                 "..xroom..",
                 "..withdrawal..",

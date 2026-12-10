@@ -12,8 +12,5 @@ enum class EntityType(val entityName: String, val keyName: String) {
     XROOM("Xroom", "id"),
     MEMORY("Memory", "id"),
     MEDIA("Media", "id"),
-    POINT_PRODUCT("PointProduct", "id"),
-    POINT_HISTORY("PointHistory", "idempotencyKey"),
-    MEMBER_POINT("MemberPoint", "email"),
     NOTIFICATION("Notification", "id"),
 }

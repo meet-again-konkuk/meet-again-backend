@@ -10,7 +10,6 @@ import com.konkuk.ma.domain.member.domain.Member
 import com.konkuk.ma.domain.member.domain.photo.MemberPhotoCleaner
 import com.konkuk.ma.domain.member.domain.port.MemberCommandRepository
 import com.konkuk.ma.domain.notification.domain.port.NotificationCommandRepository
-import com.konkuk.ma.domain.point.domain.port.MemberPointRepository
 import com.konkuk.ma.domain.xroom.domain.XroomCleaner
 import org.springframework.stereotype.Component
 
@@ -20,7 +19,6 @@ class MemberDataCleaner(
     private val refreshTokenRepository: RefreshTokenRepository,
     private val targetInfoCommandRepository: TargetInfoCommandRepository,
     private val matchingResultRepository: MatchingResultRepository,
-    private val memberPointRepository: MemberPointRepository,
     private val postLikeRepository: PostLikeRepository,
     private val commentLikeRepository: CommentLikeRepository,
     private val notificationCommandRepository: NotificationCommandRepository,
@@ -32,7 +30,6 @@ class MemberDataCleaner(
     fun clean(member: Member) {
         cleanAuth(member)
         cleanMatching(member)
-        cleanPoint(member)
         cleanCommunity(member)
         cleanNotification(member)
         cleanXroom(member)
@@ -47,10 +44,6 @@ class MemberDataCleaner(
     private fun cleanMatching(member: Member) {
         targetInfoCommandRepository.delete(member.id)
         matchingResultRepository.deleteByRegister(member.id)
-    }
-
-    private fun cleanPoint(member: Member) {
-        memberPointRepository.delete(member.id)
     }
 
     private fun cleanCommunity(member: Member) {

@@ -8,5 +8,4 @@ enum class ObfuscationType(val saltSuffix: String) {
     XROOM("xroom"),
     MEMORY("memory"),
     MEDIA("media"),
-    POINT_HISTORY("point-history"),
 }

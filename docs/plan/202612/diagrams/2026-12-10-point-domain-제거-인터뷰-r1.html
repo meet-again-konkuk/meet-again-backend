@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- detail-diagram -->
+<title>meet-again point domain 제거 — 인터뷰 r1</title>
+<style>
+:root{zoom:1.5;--fg:#1f2937;--mut:#6b7280;--old:#9ca3af;--del:#dc2626;--new:#16a34a;--mod:#ea580c;--bg:#ffffff;--card:#f9fafb;--line:#e5e7eb}
+body{background:var(--bg);color:var(--fg);font:14px/1.6 -apple-system,"Apple SD Gothic Neo",sans-serif;margin:0;padding:24px 32px;max-width:1100px}
+svg{color:var(--fg);fill:currentColor}
+h1{font-size:22px;margin:0 0 12px}
+h2{font-size:18px;margin:32px 0 10px;border-bottom:2px solid var(--line);padding-bottom:4px}
+h3{font-size:15px;margin:18px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:10px 0}
+.opt{border:2px solid var(--line);border-radius:10px;padding:12px 16px;margin:14px 0}
+.opt.rec{border-color:var(--new)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#dcfce7;color:#166534;margin-left:6px}
+table{border-collapse:collapse;margin:8px 0;font-size:13px}
+td,th{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+th{background:#f3f4f6}
+code{background:#f3f4f6;padding:0 4px;border-radius:3px;font-size:12.5px}
+.src{color:var(--mut);font-size:12px}
+</style><!-- svg-fill-currentColor -->
+<style>:where(svg) { fill: currentColor; }</style>
+<!-- summary-card-style -->
+<style>:where(section.summary){margin:10px 0 18px;padding:10px 14px;border:1px solid #cbd5e1;border-left:4px solid #2563eb;border-radius:8px;background:rgba(37,99,235,.06)}:where(section.summary .lead){margin:0 0 6px;font-weight:700}:where(section.summary ul){margin:0;padding-left:18px}:where(nav.summary-toc){display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:.92em}:where(nav.summary-toc a){color:#3b82f6}</style>
+<!-- visible-scrollbars -->
+<style>
+::-webkit-scrollbar{width:14px;height:14px}
+::-webkit-scrollbar-track{background:rgba(127,127,127,.16)}
+::-webkit-scrollbar-thumb{background:rgba(127,127,127,.62) content-box;border:3px solid transparent;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(127,127,127,.88)}
+::-webkit-scrollbar-corner{background:transparent}
+</style>
+</head><body>
+<h1>meet-again point domain 제거 — 인터뷰 r1</h1>
+<section class="summary">
+  <p class="lead">남은 결정은 하나다 — 6개 point table 을 지우는 DROP script 를 언제 실행하나. 추천은 「이번 배포에서 새 코드 확인 뒤 실행」이다.</p>
+  <ul>
+    <li>backup compatibility·Redis key·discount·PR 개수는 실측으로 정해져 질문에서 뺐다.</li>
+    <li>backup 파일을 다시 읽는 프로덕션 코드가 0곳이라 새 backup 부터 point 필드만 뺀다.</li>
+    <li>결제 승인은 <code>MockPaymentApprover</code> 하나뿐이다 — 실제 돈이 오간 point 데이터는 없다.</li>
+    <li>migration 은 손으로 실행하고, 앞선 migration(20260820)도 「배포 시 실행」으로 대기 중이다.</li>
+  </ul>
+<!-- summary-toc --><nav class="summary-toc"><a href="#q1">Q1 — 6개 point table 의 DROP script 를 언제 실행하나</a></nav><!-- /summary-toc --></section>
+
+<h2>전제 — 실측으로 정해져 질문이 아닌 것</h2>
+<svg viewBox="0 0 1000 250" width="1000" height="250" role="img" aria-label="지울 범위 막대">
+  <text x="0" y="18" font-size="14" font-weight="700">지울 범위 (origin/develop 5c6ac02 실측 · 줄 = wc -l)</text>
+  <g font-size="13">
+    <text x="0" y="52">point package · ma-payment-core</text>
+    <rect x="260" y="38" width="579" height="20" fill="#fecaca" stroke="#dc2626"/><text x="848" y="53">84파일 · 3,859줄</text>
+    <text x="0" y="86">package 밖 통째 삭제 3개</text>
+    <rect x="260" y="72" width="23" height="20" fill="#fecaca" stroke="#dc2626"/><text x="292" y="87">3파일 · 150줄 (PointVocabulary · CachedDiscountJacksonConfig(+Test))</text>
+    <text x="0" y="120">일부만 걷어낼 파일</text>
+    <rect x="260" y="106" width="32" height="20" fill="#fed7aa" stroke="#ea580c"/><text x="300" y="121">21파일 · 약 212줄 (backup 3 · DDL · README · main.adoc …)</text>
+    <text x="0" y="154">새로 더할 코드</text>
+    <rect x="260" y="140" width="4" height="20" fill="#bbf7d0" stroke="#16a34a"/><text x="272" y="155">DROP script 1개(.sql) 뿐 — 크기 하한(더한 줄 기준 1,300) 이하 → PR 하나</text>
+  </g>
+  <line x1="260" y1="175" x2="260" y2="185" stroke="#9ca3af"/>
+  <text x="0" y="210" font-size="12" fill="#6b7280">크기 하한은 지운 줄을 세지 않는다 — task-split 「크기 하한」. 그래서 PR 개수는 질문이 아니다.</text>
+</svg>
+<table>
+<tr><th>항목</th><th>실측</th><th>그래서</th></tr>
+<tr><td>withdrawal backup compatibility</td><td><code>MemberBackupStorage</code> 는 <code>store</code> 하나 · <code>JacksonMemberBackupSerializer</code> 는 <code>writeValueAsBytes</code> 만. 읽는 곳은 테스트 <code>MemberWithdrawalCompleteJobIntegrationTest.kt:136-139</code> 뿐</td><td><code>MemberWithdrawalBackup</code> 의 <code>pointBalance</code>·<code>pointHistories</code> 두 필드를 빼고 새 backup 부터 적용. 이미 쌓인 파일은 그대로</td></tr>
+<tr><td>Redis key</td><td><code>point-products:all</code> 하나 · TTL 7일 (<code>PointProductCacheDao.kt:14</code>) · 같은 key 를 쓰는 다른 코드 없음</td><td>배포 뒤 7일 안에 저절로 사라진다. 손으로 지울 필요 없음</td></tr>
+<tr><td>discount</td><td><code>DiscountPolicy</code>·<code>CachedDiscount</code>·3개 table 모두 point 안에서만 쓰임</td><td>point 와 함께 삭제</td></tr>
+<tr><td>ddl.sql</td><td>X룸 theme 제거(<code>8f4f88f</code>) precedent 는 ddl.sql 을 그 자리에서 고쳤다</td><td>6개 CREATE 블록을 ddl.sql 에서 지운다. 이미 실행된 <code>20260706_add_indexes.sql</code> 은 이력이라 두고, DROP 은 새 migration 파일로</td></tr>
+<tr><td>프론트 계약</td><td>프론트 origin/develop <code>38157e4</code> 에서 <code>/api/points</code>·<code>PAYMENT_APPROVAL_FAILED</code> 참조 0</td><td><code>ErrorCode.PAYMENT_APPROVAL_FAILED</code> 까지 삭제</td></tr>
+<tr><td>완료 계획서 3개</td><td><code>docs/plan/complete/point-*.plan.md</code>·<code>discount-policy.plan.md</code> — X룸 theme 제거 때도 완료 계획서는 남겼다</td><td>이력으로 둔다. 복원 레퍼런스는 <code>archive/point-domain</code> branch</td></tr>
+</table>
+
+<h2 class="q" id="q1">Q1 — 6개 point table 의 DROP script 를 언제 실행하나</h2>
+<h3>배경 — 지금 어떻게 도나</h3>
+<svg viewBox="0 0 1000 200" width="1000" height="200" role="img" aria-label="지금 point table 과 코드 관계">
+  <g font-size="12.5">
+    <rect x="10" y="20" width="200" height="60" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="20" y="42" font-weight="700">ma-boot-web</text><text x="20" y="62">GET·POST /api/points</text>
+    <rect x="10" y="110" width="200" height="60" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="20" y="132" font-weight="700">ma-boot-batch</text><text x="20" y="152">memberWithdrawalComplete</text>
+    <rect x="300" y="20" width="230" height="60" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="310" y="42" font-weight="700">MockPaymentApprover</text><text x="310" y="62">유일한 결제 승인 구현 — 실제 PG 없음</text>
+    <rect x="300" y="110" width="230" height="60" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="310" y="132" font-weight="700">MemberDataCleaner.cleanPoint</text><text x="310" y="152">MEMBER_POINTS 행 delete</text>
+    <rect x="620" y="10" width="360" height="170" rx="8" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+    <text x="632" y="32" font-weight="700" fill="#dc2626">point table 6개 (ddl.sql)</text>
+    <text x="632" y="56">POINT_PRODUCTS · DISCOUNT_POLICIES</text>
+    <text x="632" y="78">AMOUNT_DISCOUNT_POLICIES</text>
+    <text x="632" y="100">PERCENT_DISCOUNT_POLICIES</text>
+    <text x="632" y="122">MEMBER_POINTS · POINT_HISTORIES</text>
+    <text x="632" y="150" fill="#6b7280">FK 없음 (REFERENCES 0) — 다른 table 이 기대지 않는다</text>
+  </g>
+  <g stroke="#6b7280" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <line x1="210" y1="50" x2="298" y2="50"/><line x1="530" y1="50" x2="618" y2="60"/>
+    <line x1="210" y1="140" x2="298" y2="140"/><line x1="530" y1="140" x2="618" y2="122"/>
+  </g>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker></defs>
+</svg>
+<p>제거 PR 이 머지되면 위 왼쪽 두 상자(API·batch 의 point 경로)가 사라지고, 오른쪽 6개 table 은 아무 코드도 읽지 않는 채 DB 에 남는다. DROP script 는 PR 에 파일로만 들어가고 실행은 사람이 손으로 한다(migration 도구 없음 — build.gradle·yml 에 Flyway·Liquibase 0).</p>
+
+<h3>왜 지금 정하나</h3>
+<p>실행 시점에 따라 계획서에 적을 것이 달라진다 — script 머리의 실행 순서 안내, 배포 체크리스트에 넣을지, <code>to-do.md</code> 에 「DROP 실행」 항목을 따로 남길지. 그리고 <b>DROP 을 새 코드보다 먼저 실행하면 안 된다</b>: 옛 코드의 탈퇴 batch 가 <code>MEMBER_POINTS</code> 를 delete 하다 「table doesn't exist」로 실패한다(<code>MemberDataCleaner.kt:35,52-54</code>).</p>
+<p class="src">운영 배포 근거는 레포에 없다(prod yml·CI·Dockerfile 0). 앞선 migration <code>20260820_member_photo_storage_key.sql</code> 도 「실행은 배포 시 사용자 판단」으로 아직 대기 중이다(REQ-016 메모). 운영 DB 에 point row 가 몇 개인지는 못 쟀다.</p>
+
+<h3>안마다 시각표 — 같은 운영 DB 하나</h3>
+<svg viewBox="0 0 1000 330" width="1000" height="330" role="img" aria-label="안별 시각표">
+  <g font-size="12.5">
+    <text x="190" y="20" fill="#6b7280">제거 PR 머지</text><text x="400" y="20" fill="#6b7280">이번 배포 (새 코드 + 20260820)</text><text x="760" y="20" fill="#6b7280">다음 배포</text>
+    <line x1="230" y1="28" x2="230" y2="320" stroke="#e5e7eb"/><line x1="470" y1="28" x2="470" y2="320" stroke="#e5e7eb"/><line x1="800" y1="28" x2="800" y2="320" stroke="#e5e7eb"/>
+    <text x="0" y="70" font-weight="700">A 이번 배포</text>
+    <rect x="230" y="55" width="240" height="22" fill="#fee2e2" stroke="#dc2626"/><text x="240" y="71">table 6개 남음 (아무도 안 읽음)</text>
+    <circle cx="520" cy="66" r="7" fill="#16a34a"/><text x="532" y="71">새 코드 확인 뒤 DROP 실행 → 끝</text>
+    <text x="0" y="150" font-weight="700">B 다음 배포</text>
+    <rect x="230" y="135" width="570" height="22" fill="#fee2e2" stroke="#dc2626"/><text x="240" y="151">table 6개 남음 — 이 동안 옛 코드로 rollback 해도 table 이 있다</text>
+    <circle cx="830" cy="146" r="7" fill="#16a34a"/><text x="842" y="151">DROP 실행</text>
+    <text x="0" y="230" font-weight="700">C 보류</text>
+    <rect x="230" y="215" width="740" height="22" fill="#fee2e2" stroke="#dc2626"/><text x="240" y="231">table 6개 계속 남음 — 실행 시점 미정, ddl.sql 과 운영 DB 가 어긋난 채</text>
+    <text x="0" y="300" fill="#6b7280">공통: script 는 제거 PR 에 들어간다 · DROP 은 새 코드가 뜬 뒤에만</text>
+  </g>
+</svg>
+
+<div class="opt rec"><b>A — 이번 배포에서 새 코드 확인 뒤 실행</b><span class="tag">추천</span>
+<p>배포 순서: 새 코드 배포 → 탈퇴 batch·주요 API smoke → DROP script 실행. 20260820 migration 과 같은 배포 창에서 처리한다.</p>
+<p>득: 한 번에 끝나고 ddl.sql 과 운영 DB 가 바로 같아진다. 따로 기억할 to-do 가 없다. 잃는 것: DROP 뒤 옛 코드로 rollback 하면 탈퇴 batch 의 <code>cleanPoint</code> 가 실패한다 — 그때는 <code>archive/point-domain</code> 의 ddl 로 빈 table 을 다시 만들면 된다(데이터는 mock 결제분뿐).</p></div>
+<div class="opt"><b>B — 다음 배포에서 실행</b>
+<p>득: 배포 한 번 동안 rollback 안전판이 남는다. 잃는 것: 그 사이 ddl.sql(table 없음)과 운영 DB(table 있음)가 어긋나고, 「DROP 실행」을 to-do 에 남겨 한 번 더 챙겨야 한다.</p></div>
+<div class="opt"><b>C — 보류 (script 만 두고 실행 시점 미정)</b>
+<p>득: 지금 아무것도 정하지 않아도 된다. 잃는 것: 언제 지울지 다시 정해야 하고, 안 쓰는 table 6개가 무기한 남는다. 2026-07-10 「point domain 전체 제거」 결정과도 어긋난다.</p></div>
+
+<h3>추천 근거</h3>
+<ul>
+<li>지울 데이터는 mock 결제분뿐이다 — 결제 승인 구현이 <code>infrastructure/support/ma-payment-core/.../MockPaymentApprover.kt</code> 하나다. 데이터 backup 을 남길 이유가 약하다.</li>
+<li>FK 가 없어 DROP 이 다른 table 에 번지지 않는다(ddl.sql 에 <code>REFERENCES</code> 0).</li>
+<li>rollback 비용은 빈 table 6개를 다시 만드는 일뿐이다 — 안전판 하나를 위해 한 배포 내내 어긋남과 to-do 를 남기는 B 보다 싸다.</li>
+</ul>
+<!-- svg-pan-zoom v5 -->
+<style>
+#svgzb{position:fixed;top:10px;right:14px;z-index:2147483647;display:flex;gap:4px;align-items:center;
+  padding:4px 6px;border-radius:9px;background:rgba(15,23,42,.82);color:#e2e8f0;
+  font:600 12px -apple-system,"Apple SD Gothic Neo",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);user-select:none}
+#svgzb button{all:unset;cursor:pointer;min-width:22px;padding:2px 7px;border-radius:6px;text-align:center;background:rgba(255,255,255,.12)}
+#svgzb button:hover{background:rgba(255,255,255,.26)}
+#svgzb span{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+#svgzb .pan{display:none;gap:4px;align-items:center;margin-left:4px;padding-left:6px;border-left:1px solid rgba(255,255,255,.25)}
+#svgzb.wide .pan{display:flex}
+#svgzb .pan em{font-style:normal;font-weight:500;opacity:.8}
+html.svgz-pannable svg{cursor:grab}
+html.svgz-panning,html.svgz-panning *{cursor:grabbing!important;user-select:none!important}
+</style>
+<script>
+(function(){
+  var root=document.scrollingElement||document.documentElement, k=1, bar, label,
+      html=document.documentElement, baseZoom=parseFloat(getComputedStyle(html).zoom)||1, pz=1;
+  function num(v){ return v && /^\s*[0-9.]+(px)?\s*$/.test(v); }
+  function figures(){
+    return [].slice.call(document.querySelectorAll('svg')).filter(function(s){
+      if(s.parentElement && s.parentElement.closest('svg')) return false;
+      if(!s.dataset.zw){
+        var w=s.getAttribute('width'); if(!num(w) || parseFloat(w)<300) return false;
+        var h=s.getAttribute('height'), vb=s.viewBox && s.viewBox.baseVal;
+        s.dataset.zw=parseFloat(w);
+        if(s.style.maxWidth) s.style.maxWidth='none';
+        if(s.style.height==='auto') s.style.height='';
+        s.dataset.zh=num(h)?parseFloat(h):(vb&&vb.width?parseFloat(w)*vb.height/vb.width:parseFloat(w)/2);
+        if(Math.abs(k-1)>0.001){ s.setAttribute('width',s.dataset.zw*k); s.setAttribute('height',s.dataset.zh*k); }
+      }
+      return true;
+    });
+  }
+  function unbox(){
+    [].slice.call(document.querySelectorAll('body *')).forEach(function(e){
+      if(e.closest('svg') || !e.querySelector('svg')) return;
+      var ox=getComputedStyle(e).overflowX;
+      if((ox==='auto'||ox==='scroll') && e.scrollWidth>e.clientWidth+2){ e.style.overflowX='visible'; e.style.overflowY='visible'; grow(e); }
+    });
+    [].slice.call(document.querySelectorAll('body svg')).forEach(function(s){
+      if(s.parentElement && s.parentElement.closest('svg')) return;
+      var p=s.parentElement; if(p && s.getBoundingClientRect().right>p.getBoundingClientRect().right+2) grow(s);
+    });
+  }
+  function grow(e){
+    for(var p=e.parentElement; p && p!==document.body; p=p.parentElement){
+      p.style.minWidth='min-content';
+      var cs=getComputedStyle(p);
+      if(parseFloat(cs.borderLeftWidth)>0 || parseFloat(cs.borderTopLeftRadius)>0 || cs.boxShadow!=='none') break;
+    }
+  }
+  function wide(){ return root.scrollWidth>innerWidth+2; }
+  function refresh(){
+    unbox();
+    var figs=figures(), w=wide();
+    if(!bar && (figs.length || w)) build();
+    if(!bar) return;
+    bar.classList.toggle('wide', w);
+    document.documentElement.classList.toggle('svgz-pannable', w || root.scrollHeight>innerHeight+2);
+  }
+  function build(){
+    bar=document.createElement('div'); bar.id='svgzb';
+    bar.innerHTML='<button data-z="-" title="축소 (-)">−</button><span>100%</span><button data-z="+" title="확대 (+)">+</button>'+
+      '<button data-z="fit" title="그림 전체를 한 화면에 (0)">맞춤</button><button data-z="1" title="원래 크기 (0)">100%</button>'+
+      '<div class="pan"><button data-p="home" title="맨 왼쪽 (Home)">⇤</button><button data-p="-1" title="왼쪽으로 (←)">◀</button>'+
+      '<button data-p="1" title="오른쪽으로 (→)">▶</button><button data-p="end" title="맨 오른쪽 (End)">⇥</button>'+
+      '<em>그림을 끌어서 이동 · Shift+휠</em></div>';
+    document.body.appendChild(bar);
+    label=bar.querySelector('span');
+    bar.addEventListener('click',function(e){
+      var z=e.target.getAttribute('data-z'), p=e.target.getAttribute('data-p');
+      if(z){ if(z==='fit') fit(); else if(z==='1') set(1); else set(k*(z==='+'?1.2:1/1.2)); }
+      if(p) pan(p);
+    });
+  }
+  function pan(p){
+    var step=innerWidth*0.8;
+    var x=p==='home'?0:p==='end'?root.scrollWidth:root.scrollLeft+(+p)*step;
+    root.scrollTo({left:x,behavior:'auto'});
+  }
+  function pageZoom(v){ pz=v; html.style.zoom=baseZoom*v; }
+  function pageFit(){
+    pageZoom(1);
+    if(wide()) pageZoom(Math.max(0.6,(innerWidth-20)/root.scrollWidth));
+  }
+  function show(){ if(label) label.textContent=Math.round(k*pz*100)+'%'; }
+  function set(v,cx,cy){
+    if(pz!==1) pageZoom(1);
+    var figs=figures(); if(!figs.length){ show(); refresh(); return; }
+    v=Math.min(4,Math.max(0.1,v));
+    if(cx==null){ cx=innerWidth/2; cy=innerHeight/2; }
+    var a=figs[0].getBoundingClientRect(), fx=(cx-a.left)/a.width, fy=(cy-a.top)/a.height;
+    k=v;
+    figs.forEach(function(s){ s.setAttribute('width',s.dataset.zw*k); s.setAttribute('height',s.dataset.zh*k); });
+    var b=figs[0].getBoundingClientRect();
+    root.scrollLeft+=b.left+fx*b.width-cx; root.scrollTop+=b.top+fy*b.height-cy;
+    show();
+    refresh();
+  }
+  function fit(){
+    var figs=figures(), first=figs[0];
+    if(first){
+      if(pz!==1) pageZoom(1);
+      var c=first.getBoundingClientRect().width/(first.dataset.zw*k)||1;
+      var widest=Math.max.apply(null,figs.map(function(s){ return +s.dataset.zw; }));
+      var left=Math.max(0,first.getBoundingClientRect().left+root.scrollLeft);
+      var v=(innerWidth-2*left-20)/(widest*c);
+      if(figs.length===1) v=Math.min(v,(innerHeight-40)/(first.dataset.zh*c));
+      set(v);
+    }
+    pageFit(); show(); refresh();
+    (first||document.body).scrollIntoView({block:'start',inline:'start'});
+  }
+  addEventListener('wheel',function(e){
+    if(!(e.ctrlKey||e.metaKey)) return;
+    e.preventDefault();
+    set(k*Math.exp(-e.deltaY/(e.ctrlKey&&Math.abs(e.deltaY)<20?100:300)),e.clientX,e.clientY);
+  },{passive:false});
+  addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    if(e.key==='0'){ e.preventDefault(); Math.abs(k-1)<0.01&&pz===1?fit():set(1); }
+    else if(e.key==='='||e.key==='+'){ e.preventDefault(); set(k*1.2); }
+    else if(e.key==='-'){ e.preventDefault(); set(k/1.2); }
+    else if(e.key==='Home' && wide()){ e.preventDefault(); pan('home'); }
+    else if(e.key==='End' && wide()){ e.preventDefault(); pan('end'); }
+  });
+  var drag=null;
+  addEventListener('mousedown',function(e){
+    if(e.button!==0 || !e.target.closest || !e.target.closest('svg') || e.target.closest('#svgzb,a,button,input,textarea,select')) return;
+    if(!document.documentElement.classList.contains('svgz-pannable')) return;
+    drag={x:e.clientX,y:e.clientY,l:root.scrollLeft,t:root.scrollTop,on:false};
+  });
+  addEventListener('mousemove',function(e){
+    if(!drag) return;
+    var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(!drag.on){ if(Math.abs(dx)+Math.abs(dy)<6) return; drag.on=true; document.documentElement.classList.add('svgz-panning'); getSelection().removeAllRanges(); }
+    e.preventDefault(); root.scrollLeft=drag.l-dx; root.scrollTop=drag.t-dy;
+  });
+  addEventListener('mouseup',function(){ if(drag&&drag.on) document.documentElement.classList.remove('svgz-panning'); drag=null; });
+  addEventListener('resize',refresh);
+  var pending=0, until=Date.now()+15000;
+  new MutationObserver(function(){
+    if(pending || Date.now()>until) return;
+    pending=setTimeout(function(){ pending=0; refresh(); },150);
+  }).observe(document.body,{childList:true,subtree:true});
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',refresh); else refresh();
+  addEventListener('load',refresh);
+})();
+</script>
+</body></html>

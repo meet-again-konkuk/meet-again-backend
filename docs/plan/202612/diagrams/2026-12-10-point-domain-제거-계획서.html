@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>meet-again point domain 제거 — 계획서</title>
+<style>
+:root{zoom:1.5;--fg:#1f2937;--mut:#6b7280;--old:#9ca3af;--del:#dc2626;--mod:#ea580c;--new:#16a34a;--line:#d1d5db;--bg:#fff}
+body{background:var(--bg);color:var(--fg);font:14px/1.6 -apple-system,"Apple SD Gothic Neo",sans-serif;margin:0;padding:24px 32px}
+main{max-width:1150px}
+svg{color:var(--fg);fill:currentColor}
+h1{font-size:22px;margin:0 0 12px} h2{font-size:18px;margin:30px 0 10px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+table{border-collapse:collapse;font-size:13px;margin:8px 0} td,th{border:1px solid #e5e7eb;padding:4px 8px;text-align:left;vertical-align:top} th{background:#f3f4f6}
+code{background:#f3f4f6;padding:0 4px;border-radius:3px;font-size:12.5px}
+.wrap{min-width:min-content;cursor:grab}
+.gt{font-size:12.5px;font-weight:700;fill:var(--mut)} .nm{font-size:12px;font-weight:700} .nm.del{text-decoration:line-through}
+.sb{font-size:10.5px;fill:var(--mut)} .ic{font-size:12px;font-weight:800;fill:#fff} .tag{font-size:9.5px;font-weight:700;fill:#fff}
+.lg span{display:inline-block;margin-right:14px;font-size:13px} .sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+</style><!-- svg-fill-currentColor -->
+<style>:where(svg) { fill: currentColor; }</style>
+<!-- summary-card-style -->
+<style>:where(section.summary){margin:10px 0 18px;padding:10px 14px;border:1px solid #cbd5e1;border-left:4px solid #2563eb;border-radius:8px;background:rgba(37,99,235,.06)}:where(section.summary .lead){margin:0 0 6px;font-weight:700}:where(section.summary ul){margin:0;padding-left:18px}:where(nav.summary-toc){display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:.92em}:where(nav.summary-toc a){color:#3b82f6}</style>
+<!-- visible-scrollbars -->
+<style>
+::-webkit-scrollbar{width:14px;height:14px}
+::-webkit-scrollbar-track{background:rgba(127,127,127,.16)}
+::-webkit-scrollbar-thumb{background:rgba(127,127,127,.62) content-box;border:3px solid transparent;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(127,127,127,.88)}
+::-webkit-scrollbar-corner{background:transparent}
+</style>
+</head><body><main>
+<h1>meet-again point domain 제거 — 계획서</h1>
+<section class="summary">
+  <p class="lead">point·payment·discount 87파일(약 4,009줄)을 지우고 21파일을 고친다. PR 하나(Step 하나)다. 더한 줄은 DROP script 하나와 테스트 단언뿐이다.</p>
+  <ul>
+    <li>DROP 은 이번 배포에서 새 코드와 smoke 를 확인한 뒤 손으로 실행한다(인터뷰 r1 Q1).</li>
+    <li>withdrawal backup 은 point 필드 2개만 빼고, 새 backup 부터 적용한다. backup 을 다시 읽는 코드가 0곳이다.</li>
+    <li>Redis key <code>point-products:all</code> 은 TTL 7일이라 그대로 둔다.</li>
+    <li>RED 는 TC-1 이다 — backup JSON 에 <code>pointBalance</code> 가 없어야 한다.</li>
+  </ul>
+<!-- summary-toc --><nav class="summary-toc"><a href="#s-1">구현 구조 — 안 (모듈 배치 그림)</a><a href="#s-2">배포 순서 — DROP 은 새 코드 뒤 (D4)</a><a href="#s-3">기능 목록 (Step 1 하나 · 크기 = 더한 줄)</a><a href="#s-4">테스트 케이스</a><a href="#s-5">리스크</a></nav><!-- /summary-toc --></section>
+
+<h2 id="s-1">구현 구조 — 안 (모듈 배치 그림)</h2>
+<p class="lg"><span><i class="sw" style="background:#fecaca;border:1px solid var(--del)"></i>삭제</span><span><i class="sw" style="background:#fed7aa;border:1px solid var(--mod)"></i>수정</span><span><i class="sw" style="background:#bbf7d0;border:1px solid var(--new)"></i>신규</span><span><i class="sw" style="border:1px dashed var(--old)"></i>기존(그대로)</span></p>
+<p class="lg" style="font-size:12.5px"><b style="color:#2563eb">A</b> Api — HTTP 진입점 · <b style="color:#16a34a">D</b> domain 객체·component · <b style="color:#475569">F</b> SQL 파일 · <b style="color:#7c3aed">J</b> Job — Spring Batch job · <b style="color:#ca8a04">R</b> Repository·DAO — 저장소 접근 · <b style="color:#0891b2">S</b> Service — application 흐름 · <b style="color:#ea580c">T</b> DB table · Redis key · <b style="color:#db2777">X</b> 외부 결제 승인(mock)</p>
+<div class="wrap"><svg viewBox="0 0 1772 527" width="1772" height="527" role="img" aria-label="모듈 배치 그림"><defs><marker id="m_del" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--del)"/></marker><marker id="m_mod" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mod)"/></marker><marker id="m_new" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--new)"/></marker><marker id="m_old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--old)"/></marker></defs><rect x="217" y="15" width="258" height="257" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="229" y="35" class="gt">ma-boot-web</text><rect x="259" y="308" width="195" height="132" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="271" y="328" class="gt">ma-boot-batch</text><rect x="555" y="140" width="389" height="355" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="567" y="160" class="gt">ma-domain-core</text><rect x="1024" y="12" width="265" height="364" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="1036" y="32" class="gt">ma-db-core · ma-redis-core · ma-payment-core</text><rect x="1369" y="73" width="371" height="297.5" rx="10" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="1381" y="93" class="gt">MariaDB · Redis · migration</text><path d="M142.0,216.0 L264.0,216.0" fill="none" stroke="var(--old)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_old)"/><path d="M142.0,384.0 L273.0,384.0" fill="none" stroke="var(--old)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_old)"/><path d="M428.0,216.0 L569.0,216.0" fill="none" stroke="var(--del)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_del)"/><path d="M750.0,237.0 L960.0,237.0 Q967.0,237.0 967.0,244.0 L967.0,292.0 Q967.0,299.0 974.0,299.0 L1056.8,299.0" fill="none" stroke="var(--del)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_del)"/><path d="M750.0,195.0 L960.0,195.0 Q967.0,195.0 967.0,188.0 L967.0,107.0 Q967.0,100.0 974.0,100.0 L1038.0,100.0" fill="none" stroke="var(--del)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_del)"/><path d="M750.0,216.0 L1038.0,216.0" fill="none" stroke="var(--del)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_del)"/><path d="M440.0,370.0 L491.0,370.0 Q498.0,370.0 498.0,363.0 L498.0,335.0 Q498.0,328.0 505.0,328.0 L583.0,328.0" fill="none" stroke="var(--old)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_old)"/><path d="M440.0,398.0 L491.0,398.0 Q498.0,398.0 498.0,405.0 L498.0,432.0 Q498.0,439.0 505.0,439.0 L576.0,439.0" fill="none" stroke="var(--old)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_old)"/><path d="M743.0,344.0 L753.0,344.0 Q760.0,344.0 760.0,351.0 L760.0,359.0 Q760.0,364.0 765.0,364.0 L770.0,364.0" fill="none" stroke="var(--mod)" stroke-width="1.8" marker-end="url(#m_mod)"/><path d="M743.0,311.0 L962.5,311.0 Q967.0,311.0 967.0,315.5 L967.0,315.5 Q967.0,320.0 971.5,320.0 L1056.8,320.0" fill="none" stroke="var(--del)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_del)"/><path d="M743.0,439.0 L960.0,439.0 Q967.0,439.0 967.0,432.0 L967.0,348.0 Q967.0,341.0 974.0,341.0 L1056.8,341.0" fill="none" stroke="var(--del)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_del)"/><path d="M1218.8,320.0 L1551.2,320.0 Q1557.0,320.0 1557.0,314.2 L1557.0,313.5 Q1557.0,308.5 1562.0,308.5 L1567.0,308.5" fill="none" stroke="var(--del)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_del)"/><path d="M1275.0,100.0 L1305.0,100.0 Q1312.0,100.0 1312.0,107.0 L1312.0,142.0 Q1312.0,149.0 1319.0,149.0 L1383.0,149.0" fill="none" stroke="var(--del)" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m_del)"/><path d="M1547.0,260.5 L1567.0,260.5" fill="none" stroke="var(--new)" stroke-width="1.8" marker-end="url(#m_new)"/><rect x="12" y="174" width="130" height="84" rx="8" fill="transparent" stroke="var(--old)" stroke-width="1.2" stroke-dasharray="4 3"/><text x="26" y="204.8" class="nm">앱 사용자</text><text x="26" y="219.8" class="sb">Flutter 앱 —</text><text x="26" y="234.8" class="sb">/api/points 호출 0</text><rect x="12" y="342" width="130" height="84" rx="8" fill="transparent" stroke="var(--old)" stroke-width="1.2" stroke-dasharray="4 3"/><text x="26" y="372.8" class="nm">batch 실행</text><text x="26" y="387.8" class="sb">memberWithdrawal</text><text x="26" y="402.8" class="sb">Complete</text><rect x="264" y="174" width="164" height="84" rx="8" fill="color-mix(in srgb,var(--del) 12%,transparent)" stroke="var(--del)" stroke-width="2.2" stroke-dasharray=""/><rect x="274" y="204.0" width="24" height="24" rx="6" fill="#2563eb"/><text x="286" y="221.0" text-anchor="middle" class="ic">A</text><text x="306" y="204.8" class="nm del">PointChargeApi</text><text x="306" y="219.8" class="nm del">· PointQueryApi</text><text x="306" y="234.8" class="sb">GET·POST /api/points</text><rect x="272" y="166" width="32" height="15" rx="7" fill="var(--del)"/><text x="288" y="177" text-anchor="middle" class="tag">삭제</text><rect x="231" y="49" width="230" height="105" rx="8" fill="color-mix(in srgb,var(--mod) 14%,transparent)" stroke="var(--mod)" stroke-width="2.2" stroke-dasharray=""/><rect x="241" y="89.5" width="24" height="24" rx="6" fill="#2563eb"/><text x="253" y="106.5" text-anchor="middle" class="ic">A</text><text x="273" y="75.2" class="nm">SecurityConfig · ErrorCode</text><text x="273" y="90.2" class="nm">· GlobalExceptionHandler</text><text x="273" y="105.2" class="sb">/api/points matcher ·</text><text x="273" y="120.2" class="sb">PAYMENT_APPROVAL_</text><text x="273" y="135.2" class="sb">FAILED</text><rect x="239" y="41" width="32" height="15" rx="7" fill="var(--mod)"/><text x="255" y="52" text-anchor="middle" class="tag">수정</text><rect x="273" y="342" width="167" height="84" rx="8" fill="transparent" stroke="var(--old)" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="283" y="372.0" width="24" height="24" rx="6" fill="#7c3aed"/><text x="295" y="389.0" text-anchor="middle" class="ic">J</text><text x="315" y="372.8" class="nm">MemberWithdrawal</text><text x="315" y="387.8" class="nm">CompleteJobConfig</text><text x="315" y="402.8" class="sb">step 하나 그대로</text><rect x="569" y="174" width="181" height="84" rx="8" fill="color-mix(in srgb,var(--del) 12%,transparent)" stroke="var(--del)" stroke-width="2.2" stroke-dasharray=""/><rect x="579" y="204.0" width="24" height="24" rx="6" fill="#0891b2"/><text x="591" y="221.0" text-anchor="middle" class="ic">S</text><text x="611" y="204.8" class="nm del">PointChargeService</text><text x="611" y="219.8" class="nm del">· PointQueryService</text><text x="611" y="234.8" class="sb">충전·상품 목록</text><rect x="577" y="166" width="32" height="15" rx="7" fill="var(--del)"/><text x="593" y="177" text-anchor="middle" class="tag">삭제</text><rect x="583" y="278" width="160" height="99" rx="8" fill="color-mix(in srgb,var(--mod) 14%,transparent)" stroke="var(--mod)" stroke-width="2.2" stroke-dasharray=""/><rect x="593" y="315.5" width="24" height="24" rx="6" fill="#16a34a"/><text x="605" y="332.5" text-anchor="middle" class="ic">D</text><text x="625" y="301.2" class="nm">MemberWithdrawal</text><text x="625" y="316.2" class="nm">BackupCollector</text><text x="625" y="331.2" class="sb">pointBalance·</text><text x="625" y="346.2" class="sb">pointHistories 수집</text><text x="625" y="361.2" class="sb">제거</text><rect x="591" y="270" width="32" height="15" rx="7" fill="var(--mod)"/><text x="607" y="281" text-anchor="middle" class="tag">수정</text><rect x="576" y="397" width="167" height="84" rx="8" fill="color-mix(in srgb,var(--mod) 14%,transparent)" stroke="var(--mod)" stroke-width="2.2" stroke-dasharray=""/><rect x="586" y="427.0" width="24" height="24" rx="6" fill="#16a34a"/><text x="598" y="444.0" text-anchor="middle" class="ic">D</text><text x="618" y="435.2" class="nm">MemberDataCleaner</text><text x="618" y="450.2" class="sb">cleanPoint 제거</text><rect x="584" y="389" width="32" height="15" rx="7" fill="var(--mod)"/><text x="600" y="400" text-anchor="middle" class="tag">수정</text><rect x="770" y="322" width="160" height="84" rx="8" fill="color-mix(in srgb,var(--mod) 14%,transparent)" stroke="var(--mod)" stroke-width="2.2" stroke-dasharray=""/><rect x="780" y="352.0" width="24" height="24" rx="6" fill="#16a34a"/><text x="792" y="369.0" text-anchor="middle" class="ic">D</text><text x="812" y="352.8" class="nm">MemberWithdrawal</text><text x="812" y="367.8" class="nm">Backup</text><text x="812" y="382.8" class="sb">필드 2개 제거</text><rect x="778" y="314" width="32" height="15" rx="7" fill="var(--mod)"/><text x="794" y="325" text-anchor="middle" class="tag">수정</text><rect x="1056.75" y="278" width="162" height="84" rx="8" fill="color-mix(in srgb,var(--del) 12%,transparent)" stroke="var(--del)" stroke-width="2.2" stroke-dasharray=""/><rect x="1066.75" y="308.0" width="24" height="24" rx="6" fill="#ca8a04"/><text x="1078.75" y="325.0" text-anchor="middle" class="ic">R</text><text x="1098.75" y="308.8" class="nm del">point DAO ·</text><text x="1098.75" y="323.8" class="nm del">repository 21파일</text><text x="1098.75" y="338.8" class="sb">ma-db-core</text><rect x="1064.75" y="270" width="32" height="15" rx="7" fill="var(--del)"/><text x="1080.75" y="281" text-anchor="middle" class="tag">삭제</text><rect x="1038" y="46" width="237" height="108" rx="8" fill="color-mix(in srgb,var(--del) 12%,transparent)" stroke="var(--del)" stroke-width="2.2" stroke-dasharray=""/><rect x="1048" y="88.0" width="24" height="24" rx="6" fill="#ca8a04"/><text x="1060" y="105.0" text-anchor="middle" class="ic">R</text><text x="1080" y="88.8" class="nm del">PointProductCacheDao ·</text><text x="1080" y="103.8" class="nm del">CachedDiscountJacksonConfig</text><text x="1080" y="118.8" class="sb">ma-redis-core</text><rect x="1046" y="38" width="32" height="15" rx="7" fill="var(--del)"/><text x="1062" y="49" text-anchor="middle" class="tag">삭제</text><rect x="1038" y="174" width="135" height="84" rx="8" fill="color-mix(in srgb,var(--del) 12%,transparent)" stroke="var(--del)" stroke-width="2.2" stroke-dasharray=""/><rect x="1048" y="204.0" width="24" height="24" rx="6" fill="#db2777"/><text x="1060" y="221.0" text-anchor="middle" class="ic">X</text><text x="1080" y="197.2" class="nm del">MockPayment</text><text x="1080" y="212.2" class="nm del">Approver</text><text x="1080" y="227.2" class="sb">ma-payment-core</text><text x="1080" y="242.2" class="sb">module 통째</text><rect x="1046" y="166" width="32" height="15" rx="7" fill="var(--del)"/><text x="1062" y="177" text-anchor="middle" class="tag">삭제</text><rect x="1567" y="212.5" width="159" height="144" rx="8" fill="color-mix(in srgb,var(--del) 12%,transparent)" stroke="var(--del)" stroke-width="2.2" stroke-dasharray=""/><rect x="1577" y="272.5" width="24" height="24" rx="6" fill="#ea580c"/><text x="1589" y="289.5" text-anchor="middle" class="ic">T</text><text x="1609" y="235.8" class="nm del">point table 6개</text><text x="1609" y="250.8" class="sb">POINT_PRODUCTS ·</text><text x="1609" y="265.8" class="sb">DISCOUNT_POLICIES ·</text><text x="1609" y="280.8" class="sb">AMOUNT_DISCOUNT_</text><text x="1609" y="295.8" class="sb">POLICIES · PERCENT_</text><text x="1609" y="310.8" class="sb">DISCOUNT_POLICIES ·</text><text x="1609" y="325.8" class="sb">MEMBER_POINTS ·</text><text x="1609" y="340.8" class="sb">POINT_HISTORIES</text><rect x="1575" y="204.5" width="32" height="15" rx="7" fill="var(--del)"/><text x="1591" y="215.5" text-anchor="middle" class="tag">삭제</text><rect x="1383" y="107" width="160" height="84" rx="8" fill="transparent" stroke="var(--old)" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="1393" y="137.0" width="24" height="24" rx="6" fill="#ea580c"/><text x="1405" y="154.0" text-anchor="middle" class="ic">T</text><text x="1425" y="130.2" class="nm">point-</text><text x="1425" y="145.2" class="nm">products:all</text><text x="1425" y="160.2" class="sb">Redis · TTL 7일 자연</text><text x="1425" y="175.2" class="sb">소멸</text><rect x="1383" y="211" width="164" height="99" rx="8" fill="color-mix(in srgb,var(--new) 16%,transparent)" stroke="var(--new)" stroke-width="2.2" stroke-dasharray=""/><rect x="1393" y="248.5" width="24" height="24" rx="6" fill="#475569"/><text x="1405" y="265.5" text-anchor="middle" class="ic">F</text><text x="1425" y="234.2" class="nm">20261210_drop_</text><text x="1425" y="249.2" class="nm">point_tables.sql</text><text x="1425" y="264.2" class="sb">DROP TABLE IF EXISTS</text><text x="1425" y="279.2" class="sb">6문 · 이번 배포 smoke</text><text x="1425" y="294.2" class="sb">뒤 실행</text><rect x="1391" y="203" width="32" height="15" rx="7" fill="var(--new)"/><text x="1407" y="214" text-anchor="middle" class="tag">신규</text></svg></div>
+<p style="font-size:12.5px;color:var(--mut)">안이다 — 이름과 모양은 스켈레톤 단계가 code-impl·clean-architecture·db-access 원문과 대조해 정한다. precedent X룸 theme 제거 <code>8f4f88f</code>.</p>
+
+<h2 id="s-2">배포 순서 — DROP 은 새 코드 뒤 (D4)</h2>
+<svg viewBox="0 0 1000 150" width="1000" height="150" role="img" aria-label="배포 순서">
+ <g font-size="12.5">
+  <rect x="10" y="40" width="200" height="56" rx="8" fill="none" stroke="var(--old)" stroke-dasharray="4 3"/><text x="22" y="64" font-weight="700">1 제거 PR merge</text><text x="22" y="84" fill="#6b7280">archive/point-domain 선행</text>
+  <rect x="260" y="40" width="200" height="56" rx="8" fill="none" stroke="var(--old)" stroke-dasharray="4 3"/><text x="272" y="64" font-weight="700">2 새 코드 배포</text><text x="272" y="84" fill="#6b7280">+ 20260820 migration</text>
+  <rect x="510" y="40" width="200" height="56" rx="8" fill="none" stroke="var(--old)" stroke-dasharray="4 3"/><text x="522" y="64" font-weight="700">3 smoke</text><text x="522" y="84" fill="#6b7280">탈퇴 batch · 주요 API</text>
+  <rect x="760" y="40" width="220" height="56" rx="8" fill="color-mix(in srgb,var(--new) 16%,transparent)" stroke="var(--new)" stroke-width="2"/><text x="772" y="64" font-weight="700">4 DROP script 실행</text><text x="772" y="84" fill="#6b7280">직전 COUNT(*) 확인</text>
+  <g stroke="#6b7280" stroke-width="1.6"><line x1="210" y1="68" x2="256" y2="68"/><line x1="460" y1="68" x2="506" y2="68"/><line x1="710" y1="68" x2="756" y2="68"/></g>
+  <text x="10" y="130" fill="#dc2626">⚠ 4 를 2 보다 먼저 하면 옛 코드의 MemberDataCleaner.cleanPoint 가 MEMBER_POINTS delete 에서 실패한다</text>
+ </g>
+</svg>
+
+<h2 id="s-3">기능 목록 (Step 1 하나 · 크기 = 더한 줄)</h2>
+<svg viewBox="0 0 1000 120" width="1000" height="120" role="img" aria-label="더한 줄과 지운 줄 막대">
+ <g font-size="12.5">
+  <text x="0" y="30">지운 줄(참고)</text><rect x="150" y="16" width="800" height="20" fill="#fecaca" stroke="var(--del)"/><text x="958" y="31">약 4,200</text>
+  <text x="0" y="70">더한 줄</text><rect x="150" y="56" width="8" height="20" fill="#bbf7d0" stroke="var(--new)"/><text x="166" y="71">약 40 — 크기 하한 1,300 이하 → task 하나</text>
+  <line x1="398" y1="50" x2="398" y2="84" stroke="#6b7280" stroke-dasharray="3 3"/><text x="404" y="98" fill="#6b7280">1,300 (하한)</text>
+ </g>
+</svg>
+<table>
+<tr><th>기능</th><th>부르는 쪽 → domain → infra</th><th>예상 파일</th><th>프로덕션 더한 줄</th><th>테스트 더한 줄</th><th>합</th><th>지운 줄</th><th>Step</th></tr>
+<tr><td><b>1 point domain 제거</b></td><td>—</td><td>하위 합</td><td>약 30</td><td>약 10</td><td>약 40</td><td>약 4,200</td><td>1</td></tr>
+<tr><td>1.1 point API 제거</td><td><code>PointChargeApi</code>·<code>PointQueryApi</code> → <code>PointChargeService</code>·<code>PointQueryService</code> → DAO·Redis cache·<code>MockPaymentApprover</code></td><td>삭제 87 · 수정 8</td><td>0</td><td>0</td><td>0</td><td>약 4,050</td><td>1</td></tr>
+<tr><td>1.2 탈퇴 batch 에서 point 걷어내기</td><td><code>memberWithdrawalCompleteJob</code> → <code>MemberWithdrawalBackupCollector</code>·<code>MemberDataCleaner</code> → <code>MemberWithdrawalBackup</code></td><td>수정 5</td><td>0</td><td>약 10</td><td>약 10</td><td>약 45</td><td>1</td></tr>
+<tr><td>1.3 schema·build 정리</td><td><code>ddl.sql</code> · 새 migration · <code>settings.gradle.kts</code> · <code>ma-boot-web/build.gradle.kts</code></td><td>수정 3 · 새 1</td><td>약 30</td><td>0</td><td>약 30</td><td>약 105</td><td>1</td></tr>
+</table>
+
+<h2 id="s-4">테스트 케이스</h2>
+<table>
+<tr><th>ID</th><th>구분</th><th>상황</th><th>기대 결과</th><th>검증 층</th></tr>
+<tr><td>TC-1</td><td>정상</td><td>탈퇴 유예가 끝난 회원(게시글·기억 있음)으로 <code>memberWithdrawalCompleteJob</code> 실행</td><td>backup JSON 에 <code>pointBalance</code>·<code>pointHistories</code> key 없음, 기존 section 유지 — <b>RED</b></td><td>진입점 통합</td></tr>
+<tr><td>TC-2</td><td>정상</td><td>같은 job 의 나머지 정리</td><td>인증·매칭·커뮤니티·알림·X룸·사진 정리·익명화 그대로, point 구간만 빠짐</td><td>진입점 통합</td></tr>
+<tr><td>TC-3</td><td>정상</td><td>point 필드 없는 <code>MemberWithdrawalBackup</code> 직렬화</td><td>나머지 필드 그대로</td><td>단위</td></tr>
+<tr><td>TC-4</td><td>정상</td><td><code>DomainDependencyTest</code> 에서 <code>"..point.."</code> 제거</td><td>통과</td><td>단위 (ArchUnit)</td></tr>
+<tr><td>TC-5</td><td>정상</td><td>전체 테스트 <code>./gradlew test -x bootJar --continue</code></td><td>GREEN · point·payment import 0</td><td>빌드</td></tr>
+<tr><td>TC-6</td><td>정상</td><td>web·batch bootRun, <code>GET</code>·<code>POST /api/points</code></td><td>두 앱 뜸 · 없는 path 응답</td><td>실기동</td></tr>
+<tr><td>TC-7</td><td>정상</td><td>archive 의 ddl.sql 로 로컬 schema → DROP migration 2번</td><td>6개 table 만 사라짐 · 2번째도 오류 없음</td><td>실기동 (DB)</td></tr>
+</table>
+
+<h2 id="s-5">리스크</h2>
+<ul>
+<li>DROP 을 새 코드보다 먼저 실행하면 탈퇴 batch 가 실패한다. script 머리와 PR 배포 체크리스트에 순서를 적는다.</li>
+<li>DROP 뒤 rollback 하면 같은 실패가 난다. <code>archive/point-domain</code> 의 ddl 로 빈 table 6개를 다시 만든다. 데이터는 mock 결제분뿐이다.</li>
+<li>운영 DB 의 row 수와 배포 여부는 레포에서 못 쟀다(prod yml·CI·Dockerfile 0). 실행 직전에 <code>COUNT(*)</code> 를 확인한다.</li>
+</ul>
+<p style="font-size:12.5px;color:var(--mut)">계획서: <code>docs/plan/202612/remove-point-domain.plan.md</code> · 인터뷰: <code>diagrams/2026-12-10-point-domain-제거-인터뷰-r1.html</code></p>
+</main><!-- svg-pan-zoom v5 -->
+<style>
+#svgzb{position:fixed;top:10px;right:14px;z-index:2147483647;display:flex;gap:4px;align-items:center;
+  padding:4px 6px;border-radius:9px;background:rgba(15,23,42,.82);color:#e2e8f0;
+  font:600 12px -apple-system,"Apple SD Gothic Neo",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);user-select:none}
+#svgzb button{all:unset;cursor:pointer;min-width:22px;padding:2px 7px;border-radius:6px;text-align:center;background:rgba(255,255,255,.12)}
+#svgzb button:hover{background:rgba(255,255,255,.26)}
+#svgzb span{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+#svgzb .pan{display:none;gap:4px;align-items:center;margin-left:4px;padding-left:6px;border-left:1px solid rgba(255,255,255,.25)}
+#svgzb.wide .pan{display:flex}
+#svgzb .pan em{font-style:normal;font-weight:500;opacity:.8}
+html.svgz-pannable svg{cursor:grab}
+html.svgz-panning,html.svgz-panning *{cursor:grabbing!important;user-select:none!important}
+</style>
+<script>
+(function(){
+  var root=document.scrollingElement||document.documentElement, k=1, bar, label,
+      html=document.documentElement, baseZoom=parseFloat(getComputedStyle(html).zoom)||1, pz=1;
+  function num(v){ return v && /^\s*[0-9.]+(px)?\s*$/.test(v); }
+  function figures(){
+    return [].slice.call(document.querySelectorAll('svg')).filter(function(s){
+      if(s.parentElement && s.parentElement.closest('svg')) return false;
+      if(!s.dataset.zw){
+        var w=s.getAttribute('width'); if(!num(w) || parseFloat(w)<300) return false;
+        var h=s.getAttribute('height'), vb=s.viewBox && s.viewBox.baseVal;
+        s.dataset.zw=parseFloat(w);
+        if(s.style.maxWidth) s.style.maxWidth='none';
+        if(s.style.height==='auto') s.style.height='';
+        s.dataset.zh=num(h)?parseFloat(h):(vb&&vb.width?parseFloat(w)*vb.height/vb.width:parseFloat(w)/2);
+        if(Math.abs(k-1)>0.001){ s.setAttribute('width',s.dataset.zw*k); s.setAttribute('height',s.dataset.zh*k); }
+      }
+      return true;
+    });
+  }
+  function unbox(){
+    [].slice.call(document.querySelectorAll('body *')).forEach(function(e){
+      if(e.closest('svg') || !e.querySelector('svg')) return;
+      var ox=getComputedStyle(e).overflowX;
+      if((ox==='auto'||ox==='scroll') && e.scrollWidth>e.clientWidth+2){ e.style.overflowX='visible'; e.style.overflowY='visible'; grow(e); }
+    });
+    [].slice.call(document.querySelectorAll('body svg')).forEach(function(s){
+      if(s.parentElement && s.parentElement.closest('svg')) return;
+      var p=s.parentElement; if(p && s.getBoundingClientRect().right>p.getBoundingClientRect().right+2) grow(s);
+    });
+  }
+  function grow(e){
+    for(var p=e.parentElement; p && p!==document.body; p=p.parentElement){
+      p.style.minWidth='min-content';
+      var cs=getComputedStyle(p);
+      if(parseFloat(cs.borderLeftWidth)>0 || parseFloat(cs.borderTopLeftRadius)>0 || cs.boxShadow!=='none') break;
+    }
+  }
+  function wide(){ return root.scrollWidth>innerWidth+2; }
+  function refresh(){
+    unbox();
+    var figs=figures(), w=wide();
+    if(!bar && (figs.length || w)) build();
+    if(!bar) return;
+    bar.classList.toggle('wide', w);
+    document.documentElement.classList.toggle('svgz-pannable', w || root.scrollHeight>innerHeight+2);
+  }
+  function build(){
+    bar=document.createElement('div'); bar.id='svgzb';
+    bar.innerHTML='<button data-z="-" title="축소 (-)">−</button><span>100%</span><button data-z="+" title="확대 (+)">+</button>'+
+      '<button data-z="fit" title="그림 전체를 한 화면에 (0)">맞춤</button><button data-z="1" title="원래 크기 (0)">100%</button>'+
+      '<div class="pan"><button data-p="home" title="맨 왼쪽 (Home)">⇤</button><button data-p="-1" title="왼쪽으로 (←)">◀</button>'+
+      '<button data-p="1" title="오른쪽으로 (→)">▶</button><button data-p="end" title="맨 오른쪽 (End)">⇥</button>'+
+      '<em>그림을 끌어서 이동 · Shift+휠</em></div>';
+    document.body.appendChild(bar);
+    label=bar.querySelector('span');
+    bar.addEventListener('click',function(e){
+      var z=e.target.getAttribute('data-z'), p=e.target.getAttribute('data-p');
+      if(z){ if(z==='fit') fit(); else if(z==='1') set(1); else set(k*(z==='+'?1.2:1/1.2)); }
+      if(p) pan(p);
+    });
+  }
+  function pan(p){
+    var step=innerWidth*0.8;
+    var x=p==='home'?0:p==='end'?root.scrollWidth:root.scrollLeft+(+p)*step;
+    root.scrollTo({left:x,behavior:'auto'});
+  }
+  function pageZoom(v){ pz=v; html.style.zoom=baseZoom*v; }
+  function pageFit(){
+    pageZoom(1);
+    if(wide()) pageZoom(Math.max(0.6,(innerWidth-20)/root.scrollWidth));
+  }
+  function show(){ if(label) label.textContent=Math.round(k*pz*100)+'%'; }
+  function set(v,cx,cy){
+    if(pz!==1) pageZoom(1);
+    var figs=figures(); if(!figs.length){ show(); refresh(); return; }
+    v=Math.min(4,Math.max(0.1,v));
+    if(cx==null){ cx=innerWidth/2; cy=innerHeight/2; }
+    var a=figs[0].getBoundingClientRect(), fx=(cx-a.left)/a.width, fy=(cy-a.top)/a.height;
+    k=v;
+    figs.forEach(function(s){ s.setAttribute('width',s.dataset.zw*k); s.setAttribute('height',s.dataset.zh*k); });
+    var b=figs[0].getBoundingClientRect();
+    root.scrollLeft+=b.left+fx*b.width-cx; root.scrollTop+=b.top+fy*b.height-cy;
+    show();
+    refresh();
+  }
+  function fit(){
+    var figs=figures(), first=figs[0];
+    if(first){
+      if(pz!==1) pageZoom(1);
+      var c=first.getBoundingClientRect().width/(first.dataset.zw*k)||1;
+      var widest=Math.max.apply(null,figs.map(function(s){ return +s.dataset.zw; }));
+      var left=Math.max(0,first.getBoundingClientRect().left+root.scrollLeft);
+      var v=(innerWidth-2*left-20)/(widest*c);
+      if(figs.length===1) v=Math.min(v,(innerHeight-40)/(first.dataset.zh*c));
+      set(v);
+    }
+    pageFit(); show(); refresh();
+    (first||document.body).scrollIntoView({block:'start',inline:'start'});
+  }
+  addEventListener('wheel',function(e){
+    if(!(e.ctrlKey||e.metaKey)) return;
+    e.preventDefault();
+    set(k*Math.exp(-e.deltaY/(e.ctrlKey&&Math.abs(e.deltaY)<20?100:300)),e.clientX,e.clientY);
+  },{passive:false});
+  addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    if(e.key==='0'){ e.preventDefault(); Math.abs(k-1)<0.01&&pz===1?fit():set(1); }
+    else if(e.key==='='||e.key==='+'){ e.preventDefault(); set(k*1.2); }
+    else if(e.key==='-'){ e.preventDefault(); set(k/1.2); }
+    else if(e.key==='Home' && wide()){ e.preventDefault(); pan('home'); }
+    else if(e.key==='End' && wide()){ e.preventDefault(); pan('end'); }
+  });
+  var drag=null;
+  addEventListener('mousedown',function(e){
+    if(e.button!==0 || !e.target.closest || !e.target.closest('svg') || e.target.closest('#svgzb,a,button,input,textarea,select')) return;
+    if(!document.documentElement.classList.contains('svgz-pannable')) return;
+    drag={x:e.clientX,y:e.clientY,l:root.scrollLeft,t:root.scrollTop,on:false};
+  });
+  addEventListener('mousemove',function(e){
+    if(!drag) return;
+    var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(!drag.on){ if(Math.abs(dx)+Math.abs(dy)<6) return; drag.on=true; document.documentElement.classList.add('svgz-panning'); getSelection().removeAllRanges(); }
+    e.preventDefault(); root.scrollLeft=drag.l-dx; root.scrollTop=drag.t-dy;
+  });
+  addEventListener('mouseup',function(){ if(drag&&drag.on) document.documentElement.classList.remove('svgz-panning'); drag=null; });
+  addEventListener('resize',refresh);
+  var pending=0, until=Date.now()+15000;
+  new MutationObserver(function(){
+    if(pending || Date.now()>until) return;
+    pending=setTimeout(function(){ pending=0; refresh(); },150);
+  }).observe(document.body,{childList:true,subtree:true});
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',refresh); else refresh();
+  addEventListener('load',refresh);
+})();
+</script>
+</body></html>
