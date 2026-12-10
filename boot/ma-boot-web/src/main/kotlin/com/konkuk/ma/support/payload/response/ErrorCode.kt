@@ -12,8 +12,6 @@ enum class ErrorCode(val status: Int, val message: String) {
 
     UNAUTHORIZED(401, "Unauthorized"),
 
-    PAYMENT_APPROVAL_FAILED(402, "Payment Approval Failed"),
-
     ACCESS_DENIED(403, "Access is Denied"),
 
     ENTITY_NOT_FOUND(404, "Entity Not Found"),

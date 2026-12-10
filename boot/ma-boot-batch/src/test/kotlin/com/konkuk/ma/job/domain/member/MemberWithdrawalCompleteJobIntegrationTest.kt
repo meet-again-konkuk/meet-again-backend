@@ -1,5 +1,6 @@
 package com.konkuk.ma.job.domain.member
 
+import com.jayway.jsonpath.JsonPath
 import com.konkuk.ma.domain.auth.entity.table.RefreshTokenTable
 import com.konkuk.ma.domain.community.entity.table.CommentLikeTable
 import com.konkuk.ma.domain.community.entity.table.CommentNotificationSettingTable
@@ -11,8 +12,6 @@ import com.konkuk.ma.domain.notification.entity.table.NotificationTable
 import com.konkuk.ma.domain.matching.entity.table.TargetInfoTable
 import com.konkuk.ma.domain.member.entity.table.MemberPhotoTable
 import com.konkuk.ma.domain.member.entity.table.MemberTable
-import com.konkuk.ma.domain.point.entity.table.MemberPointTable
-import com.konkuk.ma.domain.point.entity.table.PointHistoryTable
 import com.konkuk.ma.domain.support.entity.table.InquiryTable
 import com.konkuk.ma.domain.xroom.entity.table.MemoryEmotionTagTable
 import com.konkuk.ma.domain.xroom.entity.table.MemoryMediaTable
@@ -51,7 +50,7 @@ class MemberWithdrawalCompleteJobIntegrationTest(
 
     val allTables = arrayOf(
         MemberTable, RefreshTokenTable, TargetInfoTable, MatchingResultTable,
-        MemberPointTable, PointHistoryTable, PostTable, CommentTable,
+        PostTable, CommentTable,
         PostLikeTable, CommentLikeTable, InquiryTable, XroomTable, MemberPhotoTable,
         MemoryTable, MemoryEmotionTagTable, MemoryMediaTable,
         NotificationTable, CommentNotificationSettingTable,
@@ -217,11 +216,11 @@ class MemberWithdrawalCompleteJobIntegrationTest(
         }
     }
 
-    test("soft delete 대상(타겟정보·포인트·xroom·사진·등록한 매칭)을 논리 삭제한다") {
+    // TC-2
+    test("soft delete 대상(타겟정보·xroom·사진·등록한 매칭)을 논리 삭제한다") {
         val memberId = insertExpiredMember()
         transaction {
             TargetInfoTable.insert { it[registerId] = memberId; it[name] = "홍길동"; it[targetGender] = "FEMALE" }
-            MemberPointTable.insert { it[ownerId] = memberId; it[balance] = 500 }
             XroomTable.insert { it[ownerId] = memberId; it[targetInfoId] = 1L; it[template] = "chat_memory"; it[title] = "기억의 방" }
             MemberPhotoTable.insert {
                 it[MemberPhotoTable.memberId] = memberId
@@ -236,8 +235,6 @@ class MemberWithdrawalCompleteJobIntegrationTest(
         transaction {
             TargetInfoTable.selectAll().where { TargetInfoTable.registerId eq memberId }
                 .single()[TargetInfoTable.deleted] shouldBe true
-            MemberPointTable.selectAll().where { MemberPointTable.ownerId eq memberId }
-                .single()[MemberPointTable.deleted] shouldBe true
             XroomTable.selectAll().where { XroomTable.ownerId eq memberId }
                 .single()[XroomTable.deleted] shouldBe true
             MemberPhotoTable.selectAll().where { MemberPhotoTable.memberId eq memberId }
@@ -247,19 +244,13 @@ class MemberWithdrawalCompleteJobIntegrationTest(
         }
     }
 
-    test("작성 데이터(글·댓글·문의)와 포인트이력은 비PII 식별자(authorId·ownerId)로 보존하고, 내가 타겟인 매칭은 그대로 둔다") {
+    // TC-2
+    test("작성 데이터(글·댓글·문의)는 authorId로 보존하고, 내가 타겟인 매칭은 그대로 둔다") {
         val memberId = insertExpiredMember()
         transaction {
             PostTable.insert { it[authorId] = memberId; it[category] = "SUCCESS_STORY"; it[title] = "글"; it[content] = "내용" }
             CommentTable.insert { it[postId] = 1L; it[authorId] = memberId; it[content] = "댓글" }
             InquiryTable.insert { it[authorId] = memberId; it[title] = "문의"; it[content] = "내용" }
-            PointHistoryTable.insert {
-                it[ownerId] = memberId
-                it[historyType] = "CHARGE"
-                it[quantity] = 500
-                it[paidAmount] = 5000
-                it[idempotencyKey] = "idem-key-1"
-            }
         }
         insertMatchingResult(registerId = 999L, targetId = memberId)
 
@@ -272,7 +263,6 @@ class MemberWithdrawalCompleteJobIntegrationTest(
                 .let { it[CommentTable.deleted] shouldBe false }
             InquiryTable.selectAll().where { InquiryTable.authorId eq memberId }.single()
                 .let { it[InquiryTable.deleted] shouldBe false }
-            PointHistoryTable.selectAll().where { PointHistoryTable.ownerId eq memberId }.count() shouldBe 1L
             val targetedMatch = MatchingResultTable.selectAll()
                 .where { MatchingResultTable.targetId eq memberId }.single()
             targetedMatch[MatchingResultTable.deleted] shouldBe false
@@ -330,6 +320,7 @@ class MemberWithdrawalCompleteJobIntegrationTest(
         }
     }
 
+    // TC-1
     test("탈퇴 백업 JSON에 방의 기억 제목과 미디어 storageKey를 담는다") {
         val memberId = insertExpiredMember()
         val memoryTitle = "백업에 남을 기억"
@@ -343,5 +334,7 @@ class MemberWithdrawalCompleteJobIntegrationTest(
         val backupJson = readBackup(memberId)
         backupJson shouldContain memoryTitle
         backupJson shouldContain storageKey
+        val backupFields = JsonPath.parse(backupJson).json<Map<String, Any?>>().keys
+        backupFields.intersect(setOf("pointBalance", "pointHistories")) shouldBe emptySet<String>()
     }
 })

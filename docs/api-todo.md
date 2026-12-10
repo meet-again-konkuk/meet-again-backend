@@ -89,13 +89,6 @@
 |--------|----------|------|
 | POST | /api/domain/inquiries | 1:1 문의 접수 |
 
-### 인연
-
-| Method | Endpoint | 용도 |
-|--------|----------|------|
-| GET | /api/points | 인연 상품 목록 조회 |
-| POST | /api/points | 인연 충전 (구매) |
-
 ### X룸 (기억의 방)
 
 | Method | Endpoint | 용도 |
@@ -162,29 +155,7 @@
 
 ## 인연 (앱 내 재화)
 
-### point 도메인 제거 (2026-07-10 결정)
-
-앱에 결제 요소가 적어 별도 재화(인연)를 유지하지 않기로 결정. point 도메인 전체를 제거한다.
-
-**결정 근거**:
-- 인연을 실제로 차감(소비)하는 기능이 0곳 (매칭 claim 포함 참조 없음)
-- 프론트엔드에서 /api/points 참조 0건 — API 계약 파기 부담 없음
-- PG사·소비 단위·동시성 제어 전부 미결정 — 유료화 시점에 요구사항이 달라질 가능성 높음
-- 탈퇴 배치 백업/정리, Redis 캐시 설정, ma-payment-core 모듈 등 유지보수 비용 발생 중
-
-**제거 범위** (실측):
-- point 도메인 프로덕션 코드 59파일 + 테스트 20파일
-- `ma-payment-core` 모듈 통째
-- 접점: 탈퇴 백업/정리 3곳(MemberWithdrawalBackup·Collector·MemberDataCleaner), GlobalExceptionHandler, CachedDiscountJacksonConfig, DDL 테이블 ~6개, REST Docs(points), 완료된 API 테이블의 인연 2건
-
-**진행 순서**:
-1. `archive/point-domain` 보존 브랜치 생성 (제거 전 develop 시점) — 복원 시 레퍼런스
-2. `/plan`으로 제거 계획 수립 (핵심 리스크: 탈퇴 배치 연쇄, DDL DROP 처리)
-3. 단일 PR로 제거 (`refactor/remove-point-domain`)
-4. DROP TABLE은 마이그레이션 스크립트로만 준비, 실행은 배포 시점 판단
-
-<!-- 기존 TODO(GET /api/points/me 잔액 조회, PG 연동)는 제거 결정으로 폐기 -->
-<!-- 완료된 API의 GET/POST /api/points 2건은 제거 PR에서 테이블에서 삭제 예정 -->
+작업할 내용 없음
 
 ---
 

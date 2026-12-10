@@ -1,6 +1,5 @@
 package com.konkuk.ma.storage
 
-import com.konkuk.ma.domain.common.domain.Money
 import com.konkuk.ma.domain.community.fixture.CommentFixture
 import com.konkuk.ma.domain.community.fixture.CommentLikeFixture
 import com.konkuk.ma.domain.community.fixture.PostFixture
@@ -10,11 +9,6 @@ import com.konkuk.ma.domain.matching.fixture.MemberFixture
 import com.konkuk.ma.domain.matching.fixture.TargetInfoFixture
 import com.konkuk.ma.domain.member.domain.Member
 import com.konkuk.ma.domain.member.fixture.MemberPhotoFixture
-import com.konkuk.ma.domain.point.domain.balance.MemberPoint
-import com.konkuk.ma.domain.point.domain.balance.PointQuantity
-import com.konkuk.ma.domain.point.domain.history.PointHistory
-import com.konkuk.ma.domain.point.domain.history.PointHistoryType
-import com.konkuk.ma.domain.point.domain.payment.PaymentMethod
 import com.konkuk.ma.domain.support.domain.Inquiry
 import com.konkuk.ma.domain.withdrawal.domain.MemberBackupView
 import com.konkuk.ma.domain.withdrawal.domain.MemberWithdrawalBackup
@@ -25,7 +19,6 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
-import java.time.LocalDateTime
 
 class JacksonMemberBackupSerializerTest : FunSpec({
 
@@ -37,21 +30,6 @@ class JacksonMemberBackupSerializerTest : FunSpec({
             targetInfos = listOf(TargetInfoFixture.create(registerId = member.id)),
             registeredMatchingResults = listOf(MatchingResultFixture.create(registerId = member.id)),
             claimedMatchingResults = listOf(MatchingResultFixture.create(targetId = member.id)),
-            pointBalance = MemberPoint(id = 1L, ownerId = member.id, balance = PointQuantity(500)),
-            pointHistories = listOf(
-                PointHistory(
-                    id = 1L,
-                    ownerId = member.id,
-                    pointProductId = 1L,
-                    historyType = PointHistoryType.CHARGE,
-                    quantity = PointQuantity(500),
-                    paidAmount = Money.wons(5000),
-                    paymentMethod = PaymentMethod.CARD,
-                    idempotencyKey = "idem-key-1",
-                    approvalNumber = "appr-1",
-                    createdDate = LocalDateTime.now(),
-                ),
-            ),
             posts = listOf(PostFixture.create(authorId = member.id)),
             comments = listOf(CommentFixture.create(authorId = member.id)),
             postLikes = listOf(PostLikeFixture.create(memberId = member.id)),
@@ -66,6 +44,7 @@ class JacksonMemberBackupSerializerTest : FunSpec({
 
     context("serialize") {
 
+        // TC-3
         test("회원 전체 스냅샷을 예외 없이 JSON으로 직렬화한다") {
             val backup = fullBackup(MemberFixture.create())
 

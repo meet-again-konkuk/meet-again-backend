@@ -3,7 +3,7 @@
 - 작성일: 2026-12-10
 - 작업 유형: 리팩토링 (삭제)
 - 브랜치: `refactor/remove-point-domain` (기준 origin/develop `5c6ac02`) · 보존 branch `archive/point-domain`
-- 단일 모드 사유: 더한 줄은 DROP script 하나와 테스트 단언 몇 줄뿐이다(예상 합 약 40줄). 크기 하한(1,300줄, 지운 줄 제외) 이하다. 지우는 87파일(약 4,009줄)과 고치는 21파일은 모두 「point 를 부르던 자리를 걷어낸다」는 한 가지 일이라 PR 하나로 리뷰할 수 있다
+- 단일 모드 사유: 프로덕션·테스트에 더한 줄은 import와 빈 줄을 제외해 32줄이다. point 호출 경로를 제거하는 변경 하나에 집중하므로 PR 하나로 리뷰한다.
 - 결정 근거: 2026-07-10 제거 결정(`docs/api-todo.md` 「인연 (앱 내 재화)」) · 2026-12-10 grilling 인터뷰 r1(`diagrams/2026-12-10-point-domain-제거-인터뷰-r1.html`)
 
 ## 요구사항 요약
@@ -99,6 +99,7 @@ point domain 전체를 지운다. 대상은 package `com.konkuk.ma.domain.point`
   - TC-1 단언을 먼저 넣고 RED 를 확인한다. 지금 backup JSON 에는 `pointBalance` 가 있어서 실패한다.
   - withdrawal 3개 클래스에서 point 필드·주입·`cleanPoint` 를 걷어낸다(D5).
   - point·payment·discount 파일 87개를 지우고, `ma-payment-core` module 을 settings·build 에서 뺀다(D7).
+  - 리뷰에서 point가 마지막 호출자였던 `Money`·`JsonRedisTemplate`을 확인했다. 두 클래스와 `MoneyTest`, Redis module의 전용 JSON 의존성까지 제거했다.
   - 공통 클래스의 point 항목을 지운다(D10). 대상은 `ObfuscationType`·`EntityType`·`RowEntityMapper`·`DomainDependencyTest` 다.
   - `ddl.sql` 에서 CREATE 블록 6개를 지우고(D8), 새 migration 에 DROP 6문을 둔다. script 머리에는 「새 코드 배포·smoke 뒤에만 실행 — 옛 코드는 탈퇴 batch 에서 `MEMBER_POINTS` 를 지운다」와 실행 직전 6개 table `COUNT(*)` 확인을 적는다(D3·D4). 문은 `DROP TABLE IF EXISTS` 로 써서 다시 실행해도 실패하지 않게 한다.
   - 문서를 고친다. `api-todo.md` 에서 완료된 API 표 2행을 지우고 「인연」 section 을 「작업할 내용 없음」으로 바꾼다. `README.md`, `member-withdrawal-cleanup.md`, `main.adoc` 도 고친다.
@@ -121,6 +122,11 @@ point domain 전체를 지운다. 대상은 package `com.konkuk.ma.domain.point`
 | TC-2 | 정상 | 같은 job 에서 point 를 뺀 나머지 정리를 확인한다 | 인증·매칭·커뮤니티·알림·X룸·사진 정리와 회원 익명화가 지금과 같다. 기존 `MemberWithdrawalCompleteJobIntegrationTest` 에서 point 구간(224·239-240·256·275행)만 빠진다 | 진입점 통합 | 1 |
 | TC-3 | 정상 | point 필드가 없는 `MemberWithdrawalBackup` 을 직렬화한다 | JSON 이 만들어지고 나머지 필드는 지금과 같다. `JacksonMemberBackupSerializerTest` 에서 point fixture 만 빠진다 | 단위 | 1 |
 | TC-4 | 정상 | domain 의존 규칙 검사에서 `"..point.."` 항목을 뺀다 | `DomainDependencyTest` 가 통과한다 | 단위 (ArchUnit) | 1 |
+
+## 빌드 및 실기동 검증
+
+| ID | 구분 | 상황 | 기대 결과 | 검증 층 | Step |
+|---|---|---|---|---|---|
 | TC-5 | 정상 | 전체 테스트를 돌린다(`./gradlew test -x bootJar --continue`) | 모든 module 이 GREEN 이다. point·payment 를 import 하는 코드가 남지 않는다(`git grep -E 'import com.konkuk.ma.(domain.)?(point\|payment)'` 0) | 빌드 | 1 |
 | TC-6 | 정상 | 로컬에서 web·batch 를 bootRun 하고 `GET /api/points`·`POST /api/points` 를 부른다 | 두 앱 모두 뜬다. 두 요청 모두 없는 path 일 때의 응답을 받는다 | 실기동 | 1 |
 | TC-7 | 정상 | 로컬 MariaDB 에 `archive/point-domain` 의 `ddl.sql` 로 schema 를 만들고, 새 DROP migration 을 두 번 실행한다 | 6개 table 만 사라지고 다른 table 은 그대로다. 두 번째 실행도 오류가 없다 | 실기동 (DB) | 1 |
