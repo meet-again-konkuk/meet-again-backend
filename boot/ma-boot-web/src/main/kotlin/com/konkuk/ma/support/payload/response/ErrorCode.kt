@@ -15,6 +15,9 @@ enum class ErrorCode(val status: Int, val message: String) {
     ACCESS_DENIED(403, "Access is Denied"),
 
     ENTITY_NOT_FOUND(404, "Entity Not Found"),
+    RESOURCE_NOT_FOUND(404, "Resource Not Found"),
+
+    METHOD_NOT_ALLOWED(405, "Method Not Allowed"),
 
     ENTITY_DUPLICATION(409, "Entity Duplication"),
     WITHDRAWAL_PENDING(409, "Withdrawal request is pending"),

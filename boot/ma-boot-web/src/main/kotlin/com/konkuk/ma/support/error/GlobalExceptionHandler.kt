@@ -17,10 +17,12 @@ import com.konkuk.ma.support.payload.response.ErrorCode
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.multipart.MaxUploadSizeExceededException
+import org.springframework.web.servlet.resource.NoResourceFoundException
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -29,6 +31,20 @@ class GlobalExceptionHandler {
     fun handleEntityNotFoundException(e: EntityNotFoundException): ResponseEntity<ApiError> {
         val error = ApiError(ErrorCode.ENTITY_NOT_FOUND)
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error)
+    }
+
+    @ExceptionHandler(NoResourceFoundException::class)
+    fun handleNoResourceFoundException(e: NoResourceFoundException): ResponseEntity<ApiError> {
+        val error = ApiError(ErrorCode.RESOURCE_NOT_FOUND)
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error)
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException::class)
+    fun handleHttpRequestMethodNotSupportedException(e: HttpRequestMethodNotSupportedException): ResponseEntity<ApiError> {
+        val error = ApiError(ErrorCode.METHOD_NOT_ALLOWED)
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+            .allow(*e.supportedHttpMethods.orEmpty().toTypedArray())
+            .body(error)
     }
 
     @ExceptionHandler(DuplicateException::class)
