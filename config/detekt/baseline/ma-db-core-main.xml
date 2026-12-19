@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ForbiddenMethodCall:BaseTable.kt$BaseTable$selectAll()</ID>
+    <ID>ForbiddenMethodCall:CommentQueryDao.kt$CommentQueryDao$selectAll()</ID>
+    <ID>ForbiddenMethodCall:MediaQueryDao.kt$MediaQueryDao$selectAll()</ID>
+    <ID>ForbiddenMethodCall:NotificationQueryDao.kt$NotificationQueryDao$selectAll()</ID>
+    <ID>ForbiddenMethodCall:PostImageQueryDao.kt$PostImageQueryDao$selectAll()</ID>
+    <ID>ForbiddenMethodCall:PostQueryDao.kt$PostQueryDao$selectAll()</ID>
+    <ID>ForbiddenMethodCall:RefreshTokenDao.kt$RefreshTokenDao$selectAll()</ID>
+    <ID>ForbiddenMethodCall:TargetInfoQueryDao.kt$TargetInfoQueryDao$selectAll()</ID>
+  </CurrentIssues>
+</SmellBaseline>

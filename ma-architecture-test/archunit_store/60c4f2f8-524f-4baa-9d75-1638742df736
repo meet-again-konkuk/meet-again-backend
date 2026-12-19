@@ -1,0 +1,1 @@
+com.konkuk.ma.support.security.LoginMemberArgumentResolver 이 com.konkuk.ma.domain.member.application.MemberQueryService 를 주입받는다
