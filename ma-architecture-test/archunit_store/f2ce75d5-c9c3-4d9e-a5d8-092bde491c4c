@@ -1,0 +1,218 @@
+Cycle detected: Slice auth -> \
+                Slice common -> \
+                Slice auth\
+  1. Dependencies of Slice auth\
+    - Class <com.konkuk.ma.domain.auth.entity.table.RefreshTokenTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (RefreshTokenTable.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.api.response.FindEmailResponse.<init>(com.konkuk.ma.domain.common.domain.Email)> has parameter of type <com.konkuk.ma.domain.common.domain.Email> in (FindEmailResponse.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.domain.LoginInfo.<init>(com.konkuk.ma.domain.common.domain.Email, java.lang.String, java.lang.String, com.konkuk.ma.domain.auth.domain.RefreshToken)> has parameter of type <com.konkuk.ma.domain.common.domain.Email> in (LoginInfo.kt:0)\
+    (17 further dependencies have been omitted...)\
+  2. Dependencies of Slice common\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toRefreshTokenEntity(org.jetbrains.exposed.sql.ResultRow)> has return type <com.konkuk.ma.domain.auth.entity.RefreshTokenEntity> in (RowEntityMapper.kt:0)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toRefreshTokenEntity(org.jetbrains.exposed.sql.ResultRow)> calls constructor <com.konkuk.ma.domain.auth.entity.RefreshTokenEntity.<init>(long, java.time.LocalDateTime, java.lang.String)> in (RowEntityMapper.kt:29)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toRefreshTokenEntity(org.jetbrains.exposed.sql.ResultRow)> calls method <com.konkuk.ma.domain.auth.entity.table.RefreshTokenTable.getMemberId()> in (RowEntityMapper.kt:30)\
+    (5 further dependencies have been omitted...)
+Cycle detected: Slice auth -> \
+                Slice common -> \
+                Slice matching -> \
+                Slice member -> \
+                Slice auth\
+  1. Dependencies of Slice auth\
+    - Class <com.konkuk.ma.domain.auth.entity.table.RefreshTokenTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (RefreshTokenTable.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.api.response.FindEmailResponse.<init>(com.konkuk.ma.domain.common.domain.Email)> has parameter of type <com.konkuk.ma.domain.common.domain.Email> in (FindEmailResponse.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.domain.LoginInfo.<init>(com.konkuk.ma.domain.common.domain.Email, java.lang.String, java.lang.String, com.konkuk.ma.domain.auth.domain.RefreshToken)> has parameter of type <com.konkuk.ma.domain.common.domain.Email> in (LoginInfo.kt:0)\
+    (17 further dependencies have been omitted...)\
+  2. Dependencies of Slice common\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> has return type <com.konkuk.ma.domain.matching.entity.TargetInfoEntity> in (RowEntityMapper.kt:0)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls constructor <com.konkuk.ma.domain.matching.entity.TargetInfoEntity.<init>(long, long, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, com.konkuk.ma.domain.member.domain.Region, java.time.LocalDateTime, java.time.LocalDateTime)> in (RowEntityMapper.kt:35)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls method <com.konkuk.ma.domain.matching.entity.table.TargetInfoTable.getId()> in (RowEntityMapper.kt:36)\
+    (23 further dependencies have been omitted...)\
+  3. Dependencies of Slice matching\
+    - Constructor <com.konkuk.ma.domain.matching.api.request.NewTargetInfoRequest.<init>(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, com.konkuk.ma.domain.member.domain.Region)> has parameter of type <com.konkuk.ma.domain.member.domain.Region> in (NewTargetInfoRequest.kt:0)\
+    - Constructor <com.konkuk.ma.domain.matching.api.request.UpdateTargetInfoRequest.<init>(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, com.konkuk.ma.domain.member.domain.Region)> has parameter of type <com.konkuk.ma.domain.member.domain.Region> in (UpdateTargetInfoRequest.kt:0)\
+    - Constructor <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.<init>(com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository, com.konkuk.ma.domain.member.domain.port.MemberPhotoRepository, com.konkuk.ma.domain.member.domain.photo.MemberPhotoUrlResolver, com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository)> has parameter of type <com.konkuk.ma.domain.member.domain.photo.MemberPhotoUrlResolver> in (MatchingResultQueryService.kt:0)\
+    (119 further dependencies have been omitted...)\
+  4. Dependencies of Slice member\
+    - Constructor <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.<init>(com.konkuk.ma.domain.auth.application.WithdrawalService, com.konkuk.ma.domain.auth.application.WithdrawalCancelService)> has parameter of type <com.konkuk.ma.domain.auth.application.WithdrawalCancelService> in (MemberWithdrawalApi.kt:0)\
+    - Constructor <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.<init>(com.konkuk.ma.domain.auth.application.WithdrawalService, com.konkuk.ma.domain.auth.application.WithdrawalCancelService)> has parameter of type <com.konkuk.ma.domain.auth.application.WithdrawalService> in (MemberWithdrawalApi.kt:0)\
+    - Field <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.withdrawalCancelService> has type <com.konkuk.ma.domain.auth.application.WithdrawalCancelService> in (MemberWithdrawalApi.kt:0)\
+    (3 further dependencies have been omitted...)
+Cycle detected: Slice auth -> \
+                Slice common -> \
+                Slice matching -> \
+                Slice xroom -> \
+                Slice member -> \
+                Slice auth\
+  1. Dependencies of Slice auth\
+    - Class <com.konkuk.ma.domain.auth.entity.table.RefreshTokenTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (RefreshTokenTable.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.api.response.FindEmailResponse.<init>(com.konkuk.ma.domain.common.domain.Email)> has parameter of type <com.konkuk.ma.domain.common.domain.Email> in (FindEmailResponse.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.domain.LoginInfo.<init>(com.konkuk.ma.domain.common.domain.Email, java.lang.String, java.lang.String, com.konkuk.ma.domain.auth.domain.RefreshToken)> has parameter of type <com.konkuk.ma.domain.common.domain.Email> in (LoginInfo.kt:0)\
+    (17 further dependencies have been omitted...)\
+  2. Dependencies of Slice common\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> has return type <com.konkuk.ma.domain.matching.entity.TargetInfoEntity> in (RowEntityMapper.kt:0)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls constructor <com.konkuk.ma.domain.matching.entity.TargetInfoEntity.<init>(long, long, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, com.konkuk.ma.domain.member.domain.Region, java.time.LocalDateTime, java.time.LocalDateTime)> in (RowEntityMapper.kt:35)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls method <com.konkuk.ma.domain.matching.entity.table.TargetInfoTable.getId()> in (RowEntityMapper.kt:36)\
+    (23 further dependencies have been omitted...)\
+  3. Dependencies of Slice matching\
+    - Constructor <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.<init>(com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository, com.konkuk.ma.domain.member.domain.port.MemberPhotoRepository, com.konkuk.ma.domain.member.domain.photo.MemberPhotoUrlResolver, com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository)> has parameter of type <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository> in (MatchingResultQueryService.kt:0)\
+    - Field <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.xroomQueryRepository> has type <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository> in (MatchingResultQueryService.kt:0)\
+    - Method <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.findClaimedBy(long)> calls method <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository.exists(java.util.Set)> in (MatchingResultQueryService.kt:48)\
+  4. Dependencies of Slice xroom\
+    - Constructor <com.konkuk.ma.domain.xroom.application.XroomQueryService.<init>(com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository, com.konkuk.ma.domain.matching.domain.port.TargetInfoQueryRepository, com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository, com.konkuk.ma.domain.xroom.domain.port.MemoryQueryRepository, com.konkuk.ma.domain.xroom.domain.port.MediaQueryRepository, com.konkuk.ma.domain.xroom.domain.media.MediaUrlResolver, com.konkuk.ma.domain.xroom.domain.XroomValidator)> has parameter of type <com.konkuk.ma.domain.member.domain.port.MemberQueryRepository> in (XroomQueryService.kt:0)\
+    - Field <com.konkuk.ma.domain.xroom.application.XroomQueryService.memberQueryRepository> has type <com.konkuk.ma.domain.member.domain.port.MemberQueryRepository> in (XroomQueryService.kt:0)\
+    - Method <com.konkuk.ma.domain.xroom.domain.Xrooms.toReceived(com.konkuk.ma.domain.member.domain.Members, com.konkuk.ma.domain.xroom.domain.memory.MemoryCounts)> has parameter of type <com.konkuk.ma.domain.member.domain.Members> in (Xrooms.kt:0)\
+    (3 further dependencies have been omitted...)\
+  5. Dependencies of Slice member\
+    - Constructor <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.<init>(com.konkuk.ma.domain.auth.application.WithdrawalService, com.konkuk.ma.domain.auth.application.WithdrawalCancelService)> has parameter of type <com.konkuk.ma.domain.auth.application.WithdrawalCancelService> in (MemberWithdrawalApi.kt:0)\
+    - Constructor <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.<init>(com.konkuk.ma.domain.auth.application.WithdrawalService, com.konkuk.ma.domain.auth.application.WithdrawalCancelService)> has parameter of type <com.konkuk.ma.domain.auth.application.WithdrawalService> in (MemberWithdrawalApi.kt:0)\
+    - Field <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.withdrawalCancelService> has type <com.konkuk.ma.domain.auth.application.WithdrawalCancelService> in (MemberWithdrawalApi.kt:0)\
+    (3 further dependencies have been omitted...)
+Cycle detected: Slice auth -> \
+                Slice common -> \
+                Slice member -> \
+                Slice auth\
+  1. Dependencies of Slice auth\
+    - Class <com.konkuk.ma.domain.auth.entity.table.RefreshTokenTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (RefreshTokenTable.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.api.response.FindEmailResponse.<init>(com.konkuk.ma.domain.common.domain.Email)> has parameter of type <com.konkuk.ma.domain.common.domain.Email> in (FindEmailResponse.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.domain.LoginInfo.<init>(com.konkuk.ma.domain.common.domain.Email, java.lang.String, java.lang.String, com.konkuk.ma.domain.auth.domain.RefreshToken)> has parameter of type <com.konkuk.ma.domain.common.domain.Email> in (LoginInfo.kt:0)\
+    (17 further dependencies have been omitted...)\
+  2. Dependencies of Slice common\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toMemberEntity(org.jetbrains.exposed.sql.ResultRow)> has return type <com.konkuk.ma.domain.member.entity.MemberEntity> in (RowEntityMapper.kt:0)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toMemberEntity(org.jetbrains.exposed.sql.ResultRow)> calls constructor <com.konkuk.ma.domain.member.entity.MemberEntity.<init>(long, java.lang.String, java.lang.String, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.lang.String, java.lang.String, com.konkuk.ma.domain.member.domain.Region, java.time.LocalDate, java.lang.String, java.lang.String, java.time.LocalDateTime)> in (RowEntityMapper.kt:14)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toMemberEntity(org.jetbrains.exposed.sql.ResultRow)> calls method <com.konkuk.ma.domain.member.entity.table.MemberTable.getId()> in (RowEntityMapper.kt:15)\
+    (27 further dependencies have been omitted...)\
+  3. Dependencies of Slice member\
+    - Constructor <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.<init>(com.konkuk.ma.domain.auth.application.WithdrawalService, com.konkuk.ma.domain.auth.application.WithdrawalCancelService)> has parameter of type <com.konkuk.ma.domain.auth.application.WithdrawalCancelService> in (MemberWithdrawalApi.kt:0)\
+    - Constructor <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.<init>(com.konkuk.ma.domain.auth.application.WithdrawalService, com.konkuk.ma.domain.auth.application.WithdrawalCancelService)> has parameter of type <com.konkuk.ma.domain.auth.application.WithdrawalService> in (MemberWithdrawalApi.kt:0)\
+    - Field <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.withdrawalCancelService> has type <com.konkuk.ma.domain.auth.application.WithdrawalCancelService> in (MemberWithdrawalApi.kt:0)\
+    (3 further dependencies have been omitted...)
+Cycle detected: Slice auth -> \
+                Slice member -> \
+                Slice auth\
+  1. Dependencies of Slice auth\
+    - Constructor <com.konkuk.ma.domain.auth.api.request.SignUpRequest.<init>(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.time.LocalDate, com.konkuk.ma.domain.member.domain.Region, java.lang.String, java.lang.String)> has parameter of type <com.konkuk.ma.domain.member.domain.Gender> in (SignUpRequest.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.api.request.SignUpRequest.<init>(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.time.LocalDate, com.konkuk.ma.domain.member.domain.Region, java.lang.String, java.lang.String)> has parameter of type <com.konkuk.ma.domain.member.domain.Region> in (SignUpRequest.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.application.FindEmailService.<init>(com.konkuk.ma.domain.auth.domain.SmsVerificationValidator, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository)> has parameter of type <com.konkuk.ma.domain.member.domain.port.MemberQueryRepository> in (FindEmailService.kt:0)\
+    (76 further dependencies have been omitted...)\
+  2. Dependencies of Slice member\
+    - Constructor <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.<init>(com.konkuk.ma.domain.auth.application.WithdrawalService, com.konkuk.ma.domain.auth.application.WithdrawalCancelService)> has parameter of type <com.konkuk.ma.domain.auth.application.WithdrawalCancelService> in (MemberWithdrawalApi.kt:0)\
+    - Constructor <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.<init>(com.konkuk.ma.domain.auth.application.WithdrawalService, com.konkuk.ma.domain.auth.application.WithdrawalCancelService)> has parameter of type <com.konkuk.ma.domain.auth.application.WithdrawalService> in (MemberWithdrawalApi.kt:0)\
+    - Field <com.konkuk.ma.domain.member.api.MemberWithdrawalApi.withdrawalCancelService> has type <com.konkuk.ma.domain.auth.application.WithdrawalCancelService> in (MemberWithdrawalApi.kt:0)\
+    (3 further dependencies have been omitted...)
+Cycle detected: Slice auth -> \
+                Slice member -> \
+                Slice common -> \
+                Slice auth\
+  1. Dependencies of Slice auth\
+    - Constructor <com.konkuk.ma.domain.auth.api.request.SignUpRequest.<init>(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.time.LocalDate, com.konkuk.ma.domain.member.domain.Region, java.lang.String, java.lang.String)> has parameter of type <com.konkuk.ma.domain.member.domain.Gender> in (SignUpRequest.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.api.request.SignUpRequest.<init>(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.time.LocalDate, com.konkuk.ma.domain.member.domain.Region, java.lang.String, java.lang.String)> has parameter of type <com.konkuk.ma.domain.member.domain.Region> in (SignUpRequest.kt:0)\
+    - Constructor <com.konkuk.ma.domain.auth.application.FindEmailService.<init>(com.konkuk.ma.domain.auth.domain.SmsVerificationValidator, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository)> has parameter of type <com.konkuk.ma.domain.member.domain.port.MemberQueryRepository> in (FindEmailService.kt:0)\
+    (76 further dependencies have been omitted...)\
+  2. Dependencies of Slice member\
+    - Class <com.konkuk.ma.domain.member.domain.Region> implements interface <com.konkuk.ma.domain.common.domain.EnumWithDisplayName> in (Region.kt:0)\
+    - Class <com.konkuk.ma.domain.member.domain.photo.ApprovalStatus> implements interface <com.konkuk.ma.domain.common.domain.EnumWithDisplayName> in (ApprovalStatus.kt:0)\
+    - Class <com.konkuk.ma.domain.member.entity.table.MemberPhotoTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (MemberPhotoTable.kt:0)\
+    (102 further dependencies have been omitted...)\
+  3. Dependencies of Slice common\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toRefreshTokenEntity(org.jetbrains.exposed.sql.ResultRow)> has return type <com.konkuk.ma.domain.auth.entity.RefreshTokenEntity> in (RowEntityMapper.kt:0)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toRefreshTokenEntity(org.jetbrains.exposed.sql.ResultRow)> calls constructor <com.konkuk.ma.domain.auth.entity.RefreshTokenEntity.<init>(long, java.time.LocalDateTime, java.lang.String)> in (RowEntityMapper.kt:29)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toRefreshTokenEntity(org.jetbrains.exposed.sql.ResultRow)> calls method <com.konkuk.ma.domain.auth.entity.table.RefreshTokenTable.getMemberId()> in (RowEntityMapper.kt:30)\
+    (5 further dependencies have been omitted...)
+Cycle detected: Slice common -> \
+                Slice matching -> \
+                Slice common\
+  1. Dependencies of Slice common\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> has return type <com.konkuk.ma.domain.matching.entity.TargetInfoEntity> in (RowEntityMapper.kt:0)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls constructor <com.konkuk.ma.domain.matching.entity.TargetInfoEntity.<init>(long, long, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, com.konkuk.ma.domain.member.domain.Region, java.time.LocalDateTime, java.time.LocalDateTime)> in (RowEntityMapper.kt:35)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls method <com.konkuk.ma.domain.matching.entity.table.TargetInfoTable.getId()> in (RowEntityMapper.kt:36)\
+    (23 further dependencies have been omitted...)\
+  2. Dependencies of Slice matching\
+    - Class <com.konkuk.ma.domain.matching.entity.table.MatchingResultTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (MatchingResultTable.kt:0)\
+    - Class <com.konkuk.ma.domain.matching.entity.table.TargetInfoTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (TargetInfoTable.kt:0)\
+    - Constructor <com.konkuk.ma.domain.matching.domain.Target.<init>(long, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, com.konkuk.ma.domain.member.domain.FourDigit, com.konkuk.ma.domain.member.domain.FourDigit, com.konkuk.ma.domain.common.domain.date.Year, com.konkuk.ma.domain.common.domain.date.Month, com.konkuk.ma.domain.common.domain.date.Day, com.konkuk.ma.domain.member.domain.Region)> has parameter of type <com.konkuk.ma.domain.common.domain.date.Day> in (Target.kt:0)\
+    (78 further dependencies have been omitted...)
+Cycle detected: Slice common -> \
+                Slice matching -> \
+                Slice member -> \
+                Slice common\
+  1. Dependencies of Slice common\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> has return type <com.konkuk.ma.domain.matching.entity.TargetInfoEntity> in (RowEntityMapper.kt:0)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls constructor <com.konkuk.ma.domain.matching.entity.TargetInfoEntity.<init>(long, long, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, com.konkuk.ma.domain.member.domain.Region, java.time.LocalDateTime, java.time.LocalDateTime)> in (RowEntityMapper.kt:35)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls method <com.konkuk.ma.domain.matching.entity.table.TargetInfoTable.getId()> in (RowEntityMapper.kt:36)\
+    (23 further dependencies have been omitted...)\
+  2. Dependencies of Slice matching\
+    - Constructor <com.konkuk.ma.domain.matching.api.request.NewTargetInfoRequest.<init>(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, com.konkuk.ma.domain.member.domain.Region)> has parameter of type <com.konkuk.ma.domain.member.domain.Region> in (NewTargetInfoRequest.kt:0)\
+    - Constructor <com.konkuk.ma.domain.matching.api.request.UpdateTargetInfoRequest.<init>(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, com.konkuk.ma.domain.member.domain.Region)> has parameter of type <com.konkuk.ma.domain.member.domain.Region> in (UpdateTargetInfoRequest.kt:0)\
+    - Constructor <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.<init>(com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository, com.konkuk.ma.domain.member.domain.port.MemberPhotoRepository, com.konkuk.ma.domain.member.domain.photo.MemberPhotoUrlResolver, com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository)> has parameter of type <com.konkuk.ma.domain.member.domain.photo.MemberPhotoUrlResolver> in (MatchingResultQueryService.kt:0)\
+    (119 further dependencies have been omitted...)\
+  3. Dependencies of Slice member\
+    - Class <com.konkuk.ma.domain.member.domain.Region> implements interface <com.konkuk.ma.domain.common.domain.EnumWithDisplayName> in (Region.kt:0)\
+    - Class <com.konkuk.ma.domain.member.domain.photo.ApprovalStatus> implements interface <com.konkuk.ma.domain.common.domain.EnumWithDisplayName> in (ApprovalStatus.kt:0)\
+    - Class <com.konkuk.ma.domain.member.entity.table.MemberPhotoTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (MemberPhotoTable.kt:0)\
+    (102 further dependencies have been omitted...)
+Cycle detected: Slice common -> \
+                Slice matching -> \
+                Slice xroom -> \
+                Slice common\
+  1. Dependencies of Slice common\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> has return type <com.konkuk.ma.domain.matching.entity.TargetInfoEntity> in (RowEntityMapper.kt:0)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls constructor <com.konkuk.ma.domain.matching.entity.TargetInfoEntity.<init>(long, long, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, com.konkuk.ma.domain.member.domain.Region, java.time.LocalDateTime, java.time.LocalDateTime)> in (RowEntityMapper.kt:35)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls method <com.konkuk.ma.domain.matching.entity.table.TargetInfoTable.getId()> in (RowEntityMapper.kt:36)\
+    (23 further dependencies have been omitted...)\
+  2. Dependencies of Slice matching\
+    - Constructor <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.<init>(com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository, com.konkuk.ma.domain.member.domain.port.MemberPhotoRepository, com.konkuk.ma.domain.member.domain.photo.MemberPhotoUrlResolver, com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository)> has parameter of type <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository> in (MatchingResultQueryService.kt:0)\
+    - Field <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.xroomQueryRepository> has type <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository> in (MatchingResultQueryService.kt:0)\
+    - Method <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.findClaimedBy(long)> calls method <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository.exists(java.util.Set)> in (MatchingResultQueryService.kt:48)\
+  3. Dependencies of Slice xroom\
+    - Class <com.konkuk.ma.domain.xroom.entity.table.MemoryEmotionTagTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (MemoryEmotionTagTable.kt:0)\
+    - Class <com.konkuk.ma.domain.xroom.entity.table.MemoryMediaTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (MemoryMediaTable.kt:0)\
+    - Class <com.konkuk.ma.domain.xroom.entity.table.MemoryTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (MemoryTable.kt:0)\
+    (68 further dependencies have been omitted...)
+Cycle detected: Slice common -> \
+                Slice matching -> \
+                Slice xroom -> \
+                Slice member -> \
+                Slice common\
+  1. Dependencies of Slice common\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> has return type <com.konkuk.ma.domain.matching.entity.TargetInfoEntity> in (RowEntityMapper.kt:0)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls constructor <com.konkuk.ma.domain.matching.entity.TargetInfoEntity.<init>(long, long, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, java.lang.Integer, com.konkuk.ma.domain.member.domain.Region, java.time.LocalDateTime, java.time.LocalDateTime)> in (RowEntityMapper.kt:35)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toTargetInfoEntity(org.jetbrains.exposed.sql.ResultRow)> calls method <com.konkuk.ma.domain.matching.entity.table.TargetInfoTable.getId()> in (RowEntityMapper.kt:36)\
+    (23 further dependencies have been omitted...)\
+  2. Dependencies of Slice matching\
+    - Constructor <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.<init>(com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository, com.konkuk.ma.domain.member.domain.port.MemberPhotoRepository, com.konkuk.ma.domain.member.domain.photo.MemberPhotoUrlResolver, com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository)> has parameter of type <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository> in (MatchingResultQueryService.kt:0)\
+    - Field <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.xroomQueryRepository> has type <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository> in (MatchingResultQueryService.kt:0)\
+    - Method <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.findClaimedBy(long)> calls method <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository.exists(java.util.Set)> in (MatchingResultQueryService.kt:48)\
+  3. Dependencies of Slice xroom\
+    - Constructor <com.konkuk.ma.domain.xroom.application.XroomQueryService.<init>(com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository, com.konkuk.ma.domain.matching.domain.port.TargetInfoQueryRepository, com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository, com.konkuk.ma.domain.xroom.domain.port.MemoryQueryRepository, com.konkuk.ma.domain.xroom.domain.port.MediaQueryRepository, com.konkuk.ma.domain.xroom.domain.media.MediaUrlResolver, com.konkuk.ma.domain.xroom.domain.XroomValidator)> has parameter of type <com.konkuk.ma.domain.member.domain.port.MemberQueryRepository> in (XroomQueryService.kt:0)\
+    - Field <com.konkuk.ma.domain.xroom.application.XroomQueryService.memberQueryRepository> has type <com.konkuk.ma.domain.member.domain.port.MemberQueryRepository> in (XroomQueryService.kt:0)\
+    - Method <com.konkuk.ma.domain.xroom.domain.Xrooms.toReceived(com.konkuk.ma.domain.member.domain.Members, com.konkuk.ma.domain.xroom.domain.memory.MemoryCounts)> has parameter of type <com.konkuk.ma.domain.member.domain.Members> in (Xrooms.kt:0)\
+    (3 further dependencies have been omitted...)\
+  4. Dependencies of Slice member\
+    - Class <com.konkuk.ma.domain.member.domain.Region> implements interface <com.konkuk.ma.domain.common.domain.EnumWithDisplayName> in (Region.kt:0)\
+    - Class <com.konkuk.ma.domain.member.domain.photo.ApprovalStatus> implements interface <com.konkuk.ma.domain.common.domain.EnumWithDisplayName> in (ApprovalStatus.kt:0)\
+    - Class <com.konkuk.ma.domain.member.entity.table.MemberPhotoTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (MemberPhotoTable.kt:0)\
+    (102 further dependencies have been omitted...)
+Cycle detected: Slice common -> \
+                Slice member -> \
+                Slice common\
+  1. Dependencies of Slice common\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toMemberEntity(org.jetbrains.exposed.sql.ResultRow)> has return type <com.konkuk.ma.domain.member.entity.MemberEntity> in (RowEntityMapper.kt:0)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toMemberEntity(org.jetbrains.exposed.sql.ResultRow)> calls constructor <com.konkuk.ma.domain.member.entity.MemberEntity.<init>(long, java.lang.String, java.lang.String, java.lang.String, com.konkuk.ma.domain.member.domain.Gender, java.lang.String, java.lang.String, com.konkuk.ma.domain.member.domain.Region, java.time.LocalDate, java.lang.String, java.lang.String, java.time.LocalDateTime)> in (RowEntityMapper.kt:14)\
+    - Method <com.konkuk.ma.domain.common.RowEntityMapper.toMemberEntity(org.jetbrains.exposed.sql.ResultRow)> calls method <com.konkuk.ma.domain.member.entity.table.MemberTable.getId()> in (RowEntityMapper.kt:15)\
+    (27 further dependencies have been omitted...)\
+  2. Dependencies of Slice member\
+    - Class <com.konkuk.ma.domain.member.domain.Region> implements interface <com.konkuk.ma.domain.common.domain.EnumWithDisplayName> in (Region.kt:0)\
+    - Class <com.konkuk.ma.domain.member.domain.photo.ApprovalStatus> implements interface <com.konkuk.ma.domain.common.domain.EnumWithDisplayName> in (ApprovalStatus.kt:0)\
+    - Class <com.konkuk.ma.domain.member.entity.table.MemberPhotoTable> extends class <com.konkuk.ma.domain.common.entity.table.BaseTable> in (MemberPhotoTable.kt:0)\
+    (102 further dependencies have been omitted...)
+Cycle detected: Slice matching -> \
+                Slice xroom -> \
+                Slice matching\
+  1. Dependencies of Slice matching\
+    - Constructor <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.<init>(com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository, com.konkuk.ma.domain.member.domain.port.MemberPhotoRepository, com.konkuk.ma.domain.member.domain.photo.MemberPhotoUrlResolver, com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository)> has parameter of type <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository> in (MatchingResultQueryService.kt:0)\
+    - Field <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.xroomQueryRepository> has type <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository> in (MatchingResultQueryService.kt:0)\
+    - Method <com.konkuk.ma.domain.matching.application.MatchingResultQueryService.findClaimedBy(long)> calls method <com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository.exists(java.util.Set)> in (MatchingResultQueryService.kt:48)\
+  2. Dependencies of Slice xroom\
+    - Constructor <com.konkuk.ma.domain.xroom.application.XroomQueryService.<init>(com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository, com.konkuk.ma.domain.matching.domain.port.TargetInfoQueryRepository, com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository, com.konkuk.ma.domain.xroom.domain.port.MemoryQueryRepository, com.konkuk.ma.domain.xroom.domain.port.MediaQueryRepository, com.konkuk.ma.domain.xroom.domain.media.MediaUrlResolver, com.konkuk.ma.domain.xroom.domain.XroomValidator)> has parameter of type <com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository> in (XroomQueryService.kt:0)\
+    - Constructor <com.konkuk.ma.domain.xroom.application.XroomQueryService.<init>(com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository, com.konkuk.ma.domain.matching.domain.port.TargetInfoQueryRepository, com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository, com.konkuk.ma.domain.member.domain.port.MemberQueryRepository, com.konkuk.ma.domain.xroom.domain.port.MemoryQueryRepository, com.konkuk.ma.domain.xroom.domain.port.MediaQueryRepository, com.konkuk.ma.domain.xroom.domain.media.MediaUrlResolver, com.konkuk.ma.domain.xroom.domain.XroomValidator)> has parameter of type <com.konkuk.ma.domain.matching.domain.port.TargetInfoQueryRepository> in (XroomQueryService.kt:0)\
+    - Constructor <com.konkuk.ma.domain.xroom.domain.XroomValidator.<init>(com.konkuk.ma.domain.matching.domain.port.TargetInfoQueryRepository, com.konkuk.ma.domain.xroom.domain.port.XroomQueryRepository, com.konkuk.ma.domain.xroom.domain.port.XroomCommandRepository, com.konkuk.ma.domain.xroom.domain.port.MemoryQueryRepository, com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository)> has parameter of type <com.konkuk.ma.domain.matching.domain.port.MatchingResultRepository> in (XroomValidator.kt:0)\
+    (19 further dependencies have been omitted...)

@@ -1,0 +1,35 @@
+style:
+  active: true
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'kotlin.require'
+        reason: 'code-impl §23 — require 대신 값을 실은 예외 클래스로 던진다'
+      - value: 'kotlin.requireNotNull'
+        reason: 'code-impl §23 — requireNotNull 대신 값을 실은 예외 클래스로 던진다'
+      - value: 'kotlin.check'
+        reason: 'code-impl §23 — check 대신 값을 실은 예외 클래스로 던진다'
+      - value: 'kotlin.checkNotNull'
+        reason: 'code-impl §23 — checkNotNull 대신 값을 실은 예외 클래스로 던진다'
+      - value: 'org.jetbrains.exposed.sql.selectAll'
+        reason: 'db-access §2 — selectAll() 대신 필요한 컬럼만 select(a, b, …)'
+      - value: 'org.jetbrains.exposed.sql.FieldSet.selectAll'
+        reason: 'db-access §2 — selectAll() 대신 필요한 컬럼만 select(a, b, …)'
+      - value: 'org.jetbrains.exposed.sql.Transaction.exec(kotlin.String, kotlin.collections.Iterable, org.jetbrains.exposed.sql.statements.StatementType)'
+        reason: 'db-access §6 — SQL 문자열 대신 Exposed DSL. DDL·카탈로그 함수만 @Suppress("ForbiddenMethodCall") + 「문자열 SQL:」 marker'
+      - value: 'org.jetbrains.exposed.sql.Transaction.exec(kotlin.String, kotlin.collections.Iterable, org.jetbrains.exposed.sql.statements.StatementType, kotlin.Function1)'
+        reason: 'db-access §6 — SQL 문자열 대신 Exposed DSL. DDL·카탈로그 함수만 @Suppress("ForbiddenMethodCall") + 「문자열 SQL:」 marker'
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'org.slf4j.LoggerFactory'
+        reason: 'code-impl §14-1 — AppLogger(com.konkuk.ma.logger)를 쓴다'
+      - value: 'org.springframework.jdbc.core.*'
+        reason: 'db-access §6 — SQL 문자열 대신 Exposed DSL'
+
+console-reports:
+  exclude:
+    - 'ProjectStatisticsReport'
+    - 'ComplexityReport'
+    - 'NotificationReport'
+    - 'FileBasedFindingsReport'

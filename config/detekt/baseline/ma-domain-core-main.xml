@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ForbiddenMethodCall:FinalMessage.kt$FinalMessage$require(value.isNotBlank()) { "마지막 메시지는 비어 있을 수 없습니다." }</ID>
+    <ID>ForbiddenMethodCall:FinalMessage.kt$FinalMessage$require(value.length &lt;= MAX_LENGTH) { "마지막 메시지는 ${MAX_LENGTH}자 이하여야 합니다." }</ID>
+    <ID>ForbiddenMethodCall:XroomTitle.kt$XroomTitle$require(value.isNotBlank()) { "방 제목은 비어 있을 수 없습니다." }</ID>
+    <ID>ForbiddenMethodCall:XroomTitle.kt$XroomTitle$require(value.length &lt;= MAX_LENGTH) { "방 제목은 ${MAX_LENGTH}자 이하여야 합니다." }</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -11,3 +11,5 @@ include("infrastructure:support:ma-jwt-core")
 include("infrastructure:support:ma-file-storage")
 include("infrastructure:support:ma-id-obfuscator")
 include("config:ma-config-logging")
+
+include("ma-architecture-test")
